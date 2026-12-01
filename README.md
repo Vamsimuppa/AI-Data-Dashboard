@@ -1,0 +1,110 @@
+# AI Data Dashboard
+
+A web app that turns **any business file into insight**. Upload an Excel sheet, CSV, Word document, PDF, JSON file, or even a **scanned page or photo**, and the app finds the data, cleans it, and gives you charts, a forecast, alerts for unusual numbers, answers to your questions, and a styled report you can download as Word or PDF. It also compares files, analyzes surveys, and converts or merges files in bulk.
+
+<!-- After your first run, take a screenshot of the app, save it as screenshot.png in this folder, and replace this line with: ![App screenshot](screenshot.png) -->
+
+## Why I built this
+
+Business data arrives in many formats: spreadsheets from finance, tables inside Word reports, PDFs and scans from suppliers, survey exports from research tools. Reading it usually means copying numbers by hand before anyone can analyze them. This project automates the whole path, from **raw file → clean data → analysis → AI insight → finished report**, so a manager without data skills can understand their numbers in minutes.
+
+## Features
+
+### Analyze
+- **Reads almost any file:** CSV, TSV, TXT, Excel (.xlsx, .xls), Word (.docx), PDF, JSON, PNG and JPG
+- **Scanned PDFs and photos** are read automatically with OCR (Tesseract)
+- **Smart cleaning:** finds tables inside documents, skips title rows, and understands `$1,200`, `15%`, `(300)` and `1.2k`
+- **Briefing, key numbers and charts**, generated automatically
+- **Forecast:** extends the trend with a likely range and a reliability score
+- **Unusual numbers:** flags sudden jumps and drops using a robust statistical score
+- **Ask your data:** a chat that answers questions like "Which month had the highest revenue?"
+- **AI report writer:** drafts a business report you can edit, with **Word-like styling** (heading and body fonts, size, colors, line spacing, alignment, bold, italic, underline, lists) and charts, then download as **Word or PDF**
+
+### Compare files
+- Puts two files side by side (for example October vs. November): totals, % change, item-by-item differences, and items that appear in only one file
+
+### Survey analyzer
+- Detects rating questions automatically (1–5, 1–7, "Strongly disagree … Strongly agree", "Never … Always" and more)
+- Mean, SD, median, % positive and % negative per question, with an answer-distribution chart
+- **Cronbach's alpha** for scale reliability
+- **Group comparisons** with a Welch t-test or one-way ANOVA, explained in plain English
+- Correlation heatmap and a summary of open-ended answers
+
+### Convert & merge
+- **Convert** tables from any supported file into Excel, CSV, JSON, Word, PDF or Markdown
+- **Batch convert** many files at once into one ZIP
+- **Merge** many files into one table (columns matched by name, with a source column)
+
+### Live prices
+- Six months of copper, gold, crude oil and silver futures with a briefing
+
+**Every feature works without an API key.** With an Anthropic API key, the briefing, chat, report and summaries are written by AI; without one, built-in logic produces them.
+
+## Tech stack
+
+Python · Streamlit · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
+
+## Run it on your computer
+
+1. Install **Python 3.10+** from [python.org](https://www.python.org/downloads/).
+2. Open a terminal in this folder and install the libraries:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **(Optional, for scanned PDFs and photos)** install Tesseract and Poppler:
+   - Windows: install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) and [Poppler](https://github.com/oschwartz10612/poppler-windows/releases), and add both to your PATH
+   - Mac: `brew install tesseract poppler`
+   - Linux: `sudo apt install tesseract-ocr poppler-utils`
+4. Start the app:
+   ```bash
+   streamlit run app.py
+   ```
+5. Your browser opens the app. Try the sample buttons, or the files in `sample_files/`.
+
+**AI features (optional):** paste an Anthropic API key in the app's sidebar, or copy `.env.example` to `.env` and add it there.
+
+## Put it online for free
+
+1. Upload this project to a GitHub repository.
+2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and choose this repository and `app.py`. The `packages.txt` file installs OCR on the server automatically.
+3. (Optional) In the app's **Settings → Secrets**, add `ANTHROPIC_API_KEY = "your-key"`. Every visitor's AI features then use your key and your credits.
+
+## Project structure
+
+```
+ai-market-dashboard/
+├── app.py            # the web app (all tabs)
+├── data_loader.py    # reads tables from any file and detects dates and numbers
+├── ocr.py            # reads scanned PDFs and photos
+├── ask_data.py       # "Ask your data" chat
+├── report.py         # report writer, styling, Word and PDF export
+├── analysis.py       # forecast, unusual numbers, file comparison
+├── survey.py         # survey analysis and statistics
+├── converter.py      # converting and merging files
+├── ai_helper.py      # all AI calls in one place
+├── dashboard.py      # command-line commodity report
+├── sample_files/     # example files to try every feature
+├── requirements.txt  # Python libraries
+├── packages.txt      # server programs for OCR (Streamlit Cloud)
+└── .env.example      # template for your API key
+```
+
+## Command-line version
+
+`dashboard.py` builds a standalone HTML commodity report without the web app:
+
+```bash
+python dashboard.py            # real market data
+python dashboard.py --sample   # sample data, no internet needed
+```
+
+## Limitations
+
+- OCR works best on clear, straight scans; check headings and numbers on scanned results.
+- Old Word `.doc` files need to be saved as `.docx` first.
+- The forecast is a straight-line trend; it can't anticipate events or seasonality.
+- PDF reports use the closest built-in font (Helvetica, Times or Courier); Word reports keep the exact font.
+
+## Disclaimer
+
+For education only. Not investment or financial advice.
