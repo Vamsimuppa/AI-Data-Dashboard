@@ -12,7 +12,7 @@ Business data arrives in many formats: spreadsheets from finance, tables inside 
 
 ## Features
 
-The app has a **Home** page and a menu at the top: **Analyze**, **Data tools** (Compare files, Survey analyzer, and Convert & merge, switched with buttons at the top of the page), and **Live prices**.
+The app has a menu at the top: **Home** (being redesigned), **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **Markets** and **News**.
 
 ### Analyze
 - **Reads almost any file:** CSV, TSV, TXT, Excel (.xlsx, .xls), Word (.docx), PDF, JSON, PNG and JPG
@@ -43,8 +43,20 @@ The app has a **Home** page and a menu at the top: **Analyze**, **Data tools** (
 - **Batch convert** many files at once into one ZIP
 - **Merge** many files into one table (columns matched by name, with a source column)
 
-### Live prices
-- Six months of copper, gold, crude oil and silver futures with a briefing
+### Markets
+- **World markets:** live levels and daily changes for the S&P 500, Dow Jones, Nasdaq, FTSE 100, DAX, Euro Stoxx 50, Nifty 50, Sensex, Shanghai Composite, Hang Seng and Nikkei 225, with open/closed status and mini charts
+- **Market mood:** the VIX fear gauge, US 10-year yield, US dollar index, gold and crude oil
+- **Compare indexes** over 1 month, 6 months or 1 year, and a full table with each price's date and source
+- **Why did it move?** Pick a market and a day (the biggest moves of the last 3 months are suggested) to see how big the move was compared with a normal day, and the news from that day
+- **Market time machine:** what an amount invested on any past date would be worth today in each market, per year, and the worst fall along the way
+
+### News
+- **Top news** from free news feeds, tagged by region (US, UK & Europe, India, China & Asia) and ranked by importance (central banks, inflation, jobs, GDP, tariffs, wars, oil, big market moves, big-company earnings)
+- **Fed watch:** the current Fed rate (read from the latest statement), a countdown to the next meeting, the full meeting calendar, and the Fed's latest releases and speeches
+- **Fed Decoder:** each Fed statement compared with the one before it, word by word (removed words in red, added words in green), with the decision, the vote, and a plain-English explanation
+- **Key dates:** US jobs, inflation, GDP and Fed dates, plus Bank of England, ECB and RBI decisions, each linked to its official source
+
+**Free data sources:** Yahoo Finance (prices), FRED from the St. Louis Fed (backup prices), federalreserve.gov (statements and news), GDELT (news search for past days), and public news feeds from CNBC, MarketWatch, Yahoo Finance, BBC, The Economic Times, Livemint and the South China Morning Post.
 
 **Every feature works without an API key.** With an Anthropic API key, the briefing, chat, report and summaries are written by AI; without one, built-in logic produces them.
 
@@ -90,6 +102,10 @@ ai-market-dashboard/
 ├── analysis.py       # forecast, unusual numbers, comparing many files
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files
+├── markets_news.py   # the Markets and News pages
+├── market_data.py    # free market prices, time machine, biggest moves
+├── news_feeds.py     # news feeds, importance ranking, key dates
+├── fed_decoder.py    # reads and compares Fed statements
 ├── ai_helper.py      # all AI calls in one place
 ├── dashboard.py      # command-line commodity report
 ├── sample_files/     # example files to try every feature

@@ -30,6 +30,7 @@ from analysis import compare_many, find_unusual, fmt_num, forecast, forecast_sen
 from ask_data import answer_question, suggested_questions
 from converter import TARGETS, convert, merge_tables
 from data_loader import SUPPORTED, load_tables, prepare_table
+from markets_news import page_markets, page_news
 from ocr import ocr_available
 from report import (DEFAULT_STYLE, FONTS, draft_report, make_chart_images, to_docx,
                     to_pdf, to_preview_html)
@@ -233,7 +234,6 @@ with st.sidebar:
 
 # ================================================================== analyze
 def page_analyze():
-    st.title("Analyze a file")
     data, name, is_sample = upload_or_sample(
         "Upload a data file (Excel, CSV, Word, PDF, JSON, scanned page or photo)",
         "analyze", sample_sales, "Or try it with sample sales data")
@@ -625,45 +625,9 @@ def page_compare():
 
 # ================================================================== home
 def page_home():
-    st.title("📊 AI Data Dashboard")
-    st.markdown("#### Turn any business file into charts, answers and a ready-to-share report.")
-    st.write("Upload a spreadsheet, a Word or PDF report, or even a photo of a table. The app "
-             "finds the data, cleans it, and explains what changed, in plain English.")
-    if st.button("Start with your file →", type="primary", key="home_start"):
-        st.switch_page(PAGES["analyze"])
-
-    st.subheader("What do you want to do?")
-    cards = [
-        ("analyze", "📈 Analyze a file", "Briefing, charts, a forecast, alerts for unusual numbers, "
-         "a chat for questions, and a styled Word or PDF report."),
-        ("compare", "🗓️ Compare months", "Upload 2 to 12 files, like 6 monthly reports, and see "
-         "what grew, shrank, appeared or disappeared."),
-        ("survey", "📋 Analyze a survey", "Rating questions, reliability (Cronbach's alpha) and "
-         "group comparisons, explained simply."),
-        ("convert", "🔁 Convert & merge", "PDF or scan to Excel, convert many files at once, or "
-         "combine files into one table."),
-        ("market", "💹 Live prices", "Six months of gold, silver, oil and copper prices with "
-         "a short briefing."),
-    ]
-    cols = st.columns(3)
-    for i, (key, title, desc) in enumerate(cards):
-        with cols[i % 3].container(border=True):
-            st.markdown(f"**{title}**")
-            st.caption(desc)
-            if st.button("Open", key=f"home_{key}", width="stretch"):
-                if key in TOOLS:
-                    st.session_state["tools_view"] = TOOLS[key]
-                    st.switch_page(PAGES["tools"])
-                st.switch_page(PAGES[key])
-
-    st.subheader("How it works")
-    s1, s2, s3 = st.columns(3)
-    s1.markdown("**1. Upload**  \nExcel, CSV, Word, PDF, JSON, or a scan or photo.")
-    s2.markdown("**2. Let it work**  \nThe app finds the table and cleans the numbers for you.")
-    s3.markdown("**3. Get answers**  \nCharts, a written summary, and files you can download.")
-    st.caption("Your files are only used while you're on the page; nothing is saved. "
-               "Every tool has a sample button, so you can try it without your own data. "
-               "Built by Do Different Things · [Code on GitHub](https://github.com/Vamsimuppa/AI-Data-Dashboard)")
+    """Kept empty for now; the new home page will be designed later."""
+    st.title("Home")
+    st.caption("This page is being designed. Open AI Data Dashboard or Live prices from the menu above.")
 
 
 # ================================================================== survey
@@ -897,30 +861,31 @@ def page_market():
                 mcols[i % 2].plotly_chart(chart(fig, 300), width="stretch")
 
 
-# ================================================================== data tools
-TOOLS = {"compare": "Compare files", "survey": "Survey analyzer", "convert": "Convert & merge"}
-TOOL_PAGES = {"Compare files": page_compare, "Survey analyzer": page_survey,
-              "Convert & merge": page_convert}
+# ================================================================== AI Data Dashboard
+DASHBOARD_TOOLS = {"Analyze a file": page_analyze, "Compare files": page_compare,
+                   "Survey analyzer": page_survey, "Convert & merge": page_convert}
 
 
-def page_tools():
-    st.title("Data tools")
-    st.caption("Compare many files, analyze a survey, or convert and merge files.")
-    if st.session_state.get("tools_view") not in TOOL_PAGES:
-        st.session_state["tools_view"] = st.session_state.get("tools_last", "Compare files")
-    choice = st.segmented_control("Tool", list(TOOL_PAGES), key="tools_view",
+def page_dashboard():
+    st.title("📊 AI Data Dashboard")
+    st.caption("Turn any business file into charts, answers and a ready-to-share report.")
+    first = next(iter(DASHBOARD_TOOLS))
+    if st.session_state.get("dash_view") not in DASHBOARD_TOOLS:
+        st.session_state["dash_view"] = st.session_state.get("dash_last", first)
+    choice = st.segmented_control("Tool", list(DASHBOARD_TOOLS), key="dash_view",
                                   label_visibility="collapsed")
-    choice = choice or st.session_state.get("tools_last", "Compare files")
-    st.session_state["tools_last"] = choice
+    choice = choice or st.session_state.get("dash_last", first)  # clicking the selected tool again
+    st.session_state["dash_last"] = choice
     st.divider()
-    TOOL_PAGES[choice]()
+    DASHBOARD_TOOLS[choice]()
 
 
 # ================================================================== navigation
 PAGES = {
     "home": st.Page(page_home, title="Home", icon=":material/home:", default=True),
-    "analyze": st.Page(page_analyze, title="Analyze", icon=":material/insights:", url_path="analyze"),
-    "tools": st.Page(page_tools, title="Data tools", icon=":material/construction:", url_path="tools"),
-    "market": st.Page(page_market, title="Live prices", icon=":material/show_chart:", url_path="prices"),
+    "dashboard": st.Page(page_dashboard, title="AI Data Dashboard", icon=":material/insights:",
+                         url_path="dashboard"),
+    "markets": st.Page(page_markets, title="Markets", icon=":material/show_chart:", url_path="markets"),
+    "news": st.Page(page_news, title="News", icon=":material/newspaper:", url_path="news"),
 }
 st.navigation(list(PAGES.values()), position="top").run()

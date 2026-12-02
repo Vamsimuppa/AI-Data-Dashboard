@@ -37,3 +37,18 @@ def table_for_prompt(df, max_rows: int = 300, max_chars: int = 25000) -> str:
         text = text[:max_chars] + "\n…(trimmed)"
     note = f"\n(Showing {min(len(df), max_rows)} of {len(df)} rows.)" if len(df) > max_rows else ""
     return text + note
+
+
+def current_api_key() -> str | None:
+    """The key set by the app owner (secrets or environment) or typed in the sidebar."""
+    try:
+        import streamlit as st
+
+        try:
+            if "ANTHROPIC_API_KEY" in st.secrets:
+                return st.secrets["ANTHROPIC_API_KEY"]
+        except Exception:  # no secrets file
+            pass
+        return os.getenv("ANTHROPIC_API_KEY") or st.session_state.get("user_api_key") or None
+    except Exception:
+        return os.getenv("ANTHROPIC_API_KEY")
