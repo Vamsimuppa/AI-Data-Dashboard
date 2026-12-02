@@ -26,7 +26,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from ai_helper import AI_MODEL, ask_ai
-from analysis import compare, find_unusual, forecast, forecast_sentence
+from analysis import compare_many, find_unusual, fmt_num, forecast, forecast_sentence, guess_period
 from ask_data import answer_question, suggested_questions
 from converter import TARGETS, convert, merge_tables
 from data_loader import SUPPORTED, load_tables, prepare_table
@@ -229,15 +229,11 @@ with st.sidebar:
                                                else "OCR not installed"))
     st.caption("For education only. Not financial advice.")
 
-st.title("📊 AI Data Dashboard")
-st.write("Upload a file and get charts, forecasts, answers and a ready-to-edit report.")
-
-tab_analyze, tab_compare, tab_survey, tab_convert, tab_market = st.tabs(
-    ["Analyze", "Compare files", "Survey analyzer", "Convert & merge", "Live prices"])
 
 
 # ================================================================== analyze
-with tab_analyze:
+def page_analyze():
+    st.title("Analyze a file")
     data, name, is_sample = upload_or_sample(
         "Upload a data file (Excel, CSV, Word, PDF, JSON, scanned page or photo)",
         "analyze", sample_sales, "Or try it with sample sales data")
@@ -465,56 +461,212 @@ with tab_analyze:
 
 
 # ================================================================== compare
-with tab_compare:
-    st.write("Compare two files, like this month vs. last month or two suppliers.")
-    ca, cb = st.columns(2)
-    with ca:
-        up_a = st.file_uploader("File A (before / first)", type=FILE_TYPES, key="cmp_a")
-        ta = pick_table(up_a.getvalue(), up_a.name, "cmp_a") if up_a else None
-    with cb:
-        up_b = st.file_uploader("File B (after / second)", type=FILE_TYPES, key="cmp_b")
-        tb = pick_table(up_b.getvalue(), up_b.name, "cmp_b") if up_b else None
-    if ta and tb:
-        name_a, name_b = Path(ta["file"]).stem[:20], Path(tb["file"]).stem[:20]
-        if name_a == name_b:
-            name_a, name_b = "A", "B"
-        summary, row_diff, only_a, only_b = compare(
-            ta["df"], tb["df"], name_a, name_b, ta["label"], tb["label"], ta["nums"], tb["nums"])
-        if summary.empty:
-            st.warning("The two files have no number columns with the same name to compare.")
-        else:
-            prompt = ("Explain in under 120 words, for a manager, the most important differences "
-                      "between these two datasets. Use only these numbers; no investment advice.\n\n"
-                      + summary.round(2).to_string(index=False))
-            text, _ = ask_ai(prompt, api_key(), 400)
-            if not text:
-                biggest = summary.reindex(summary["Change %"].abs().sort_values(ascending=False).index).iloc[0]
-                text = (f"The biggest change is in **{biggest['Measure']}**: "
-                        f"{biggest['Change %']:+.1f}% from {name_a} to {name_b} "
-                        f"({biggest['Difference']:+,.2f}).")
-            st.subheader("What changed")
-            st.markdown(text)
-            st.dataframe(summary.round(2), width="stretch", hide_index=True)
-            long = summary.melt(id_vars="Measure", value_vars=[f"{name_a} total", f"{name_b} total"],
-                                var_name="File", value_name="Total")
-            st.plotly_chart(chart(px.bar(long, x="Measure", y="Total", color="File",
-                                         barmode="group", title="Totals side by side")),
-                            width="stretch")
-            if row_diff is not None:
-                st.subheader("Item by item")
-                st.dataframe(row_diff.round(2), width="stretch", hide_index=True)
-            if only_a or only_b:
-                st.caption(f"Only in {name_a}: {', '.join(map(str, only_a)) or 'none'} · "
-                           f"Only in {name_b}: {', '.join(map(str, only_b)) or 'none'}")
-            st.download_button("Download comparison (Excel)",
-                               convert([("Summary", summary)] + ([("Item by item", row_diff)]
-                                                                 if row_diff is not None else []),
-                                       "Excel")[0],
-                               file_name="comparison.xlsx", mime=TARGETS["Excel"][1])
+def sample_months() -> list[tuple[bytes, str]]:
+    """Six made-up monthly sales files (Jul-Dec 2026) for the demo."""
+    rng = np.random.default_rng(5)
+    base = {"Laptops": (120, 800), "Phones": (340, 500), "Tablets": (80, 400),
+            "Monitors": (60, 250), "Printers": (25, 180), "Headsets": (0, 90)}
+    files = []
+    for k, month in enumerate(range(7, 13)):
+        rows = []
+        for item, (units, price) in base.items():
+            if item == "Printers" and k > 3:       # dropped after October
+                continue
+            if item == "Headsets":
+                if k < 2:                          # new from September
+                    continue
+                units = 30 + k * 12
+            trend = {"Laptops": 1.04, "Phones": 0.98, "Tablets": 1.06}.get(item, 1.0) ** k
+            season = 1.25 if month == 11 else 1.0  # November sales event
+            u = int(units * trend * season * rng.uniform(0.93, 1.07))
+            rows.append({"Product": item, "Units": u, "Revenue ($)": f"${u * price:,.0f}"})
+        files.append((pd.DataFrame(rows).to_csv(index=False).encode(), f"sales_2026_{month:02d}.csv"))
+    return files
+
+
+def page_compare():
+    st.title("Compare files")
+    st.write("Upload **2 to 12 files** of the same kind, like 6 monthly sales reports, and see "
+             "how the numbers change from one period to the next.")
+    ups = st.file_uploader("Files to compare", type=FILE_TYPES, accept_multiple_files=True,
+                           key="cmp_many", help="Tip: put the month in each file name, like "
+                           "sales_2026_07.xlsx, and the app puts them in order for you.")
+    if st.button("Or try it with 6 sample monthly files", key="cmp_sample_btn"):
+        st.session_state["cmp_sample"] = True
+    if ups:
+        st.session_state["cmp_sample"] = False
+        files = [(u.getvalue(), u.name) for u in ups]
+    elif st.session_state.get("cmp_sample"):
+        files = sample_months()
+        st.info("Showing **sample data**: 6 made-up monthly sales files, July to December 2026.")
+    else:
+        files = []
+    if not files:
+        return
+    if len(files) > 12:
+        st.warning("Please upload 12 files or fewer. Using the first 12.")
+        files = files[:12]
+
+    # Read every file
+    loaded, problems = [], []
+    for i, (data, name) in enumerate(files):
+        try:
+            raw = cached_tables(data, name)[0][1]
+            df, _, nums, label_col = prepare_table(raw)
+            key, pretty = guess_period(name)
+            loaded.append({"file": name, "df": df, "nums": nums, "label_col": label_col,
+                           "sort": key, "label": pretty or Path(name).stem, "upload": i})
+        except Exception as e:
+            problems.append(f"{name}: {e}")
+    for p in problems:
+        st.warning(f"Skipped {p}")
+    if len(loaded) < 2:
+        st.info("Add at least 2 files to compare.")
+        return
+
+    # Order: by the month in the file name when every file has one, else upload order
+    if all(x["sort"] for x in loaded):
+        loaded.sort(key=lambda x: x["sort"])
+        order_note = "Put in order using the month in each file name."
+    else:
+        order_note = "Kept in upload order. Change the order or names below if needed."
+    setup = pd.DataFrame({"Order": range(1, len(loaded) + 1),
+                          "Name": [x["label"] for x in loaded],
+                          "File": [x["file"] for x in loaded],
+                          "Rows": [len(x["df"]) for x in loaded]})
+    with st.expander(f"{len(loaded)} files · {order_note}", expanded=False):
+        edited = st.data_editor(setup, hide_index=True, width="stretch", key="cmp_setup",
+                                disabled=["File", "Rows"],
+                                column_config={"Order": st.column_config.NumberColumn(min_value=1, step=1),
+                                               "Name": st.column_config.TextColumn(help="Shown in charts and tables")})
+    edited = edited.reset_index(drop=True)
+    for i, x in enumerate(loaded):
+        x["label"] = str(edited.loc[i, "Name"]).strip() or x["label"]
+        x["order"] = edited.loc[i, "Order"]
+    loaded.sort(key=lambda x: (x["order"], x["upload"]))
+    names = [x["label"] for x in loaded]
+    if len(set(names)) < len(names):  # keep names unique
+        for i, x in enumerate(loaded):
+            x["label"] = f"{x['label']} ({i + 1})"
+
+    result = compare_many(loaded)
+    if not result["measures"]:
+        st.warning("These files don't share any number columns with the same name, so they can't "
+                   "be compared. Columns found: " + "; ".join(
+                       f"{x['file']}: {', '.join(x['nums']) or 'none'}" for x in loaded))
+        return
+    labels = [x["label"] for x in loaded]
+    totals, items = result["totals"], result["items"]
+
+    # What changed
+    st.subheader("What changed")
+    prompt = ("Explain in under 150 words, for a manager, how these numbers changed across the "
+              "periods, in order. Mention the overall trend, the biggest jumps or drops, and any "
+              "items that grew, shrank, appeared or disappeared. Use only this data; no investment "
+              "advice.\n\nTOTALS:\n" + totals.round(2).to_string(index=False) +
+              "\n\nNOTES:\n" + "\n".join(result["highlights"]))
+    text, _ = ask_ai(prompt, api_key(), 500)
+    if text:
+        st.markdown(text)
+        st.caption("Written by AI")
+    else:
+        for h in result["highlights"]:
+            st.markdown("- " + h)
+
+    measure = st.selectbox("Measure", result["measures"], key="cmp_measure")
+    first, last = totals[measure].iloc[0], totals[measure].iloc[-1]
+    c1, c2, c3 = st.columns(3)
+    c1.metric(f"{labels[0]} (first)", fmt_num(first))
+    c2.metric(f"{labels[-1]} (latest)", fmt_num(last),
+              f"{(last / first - 1) * 100:+.1f}% since {labels[0]}" if first else None)
+    c3.metric("Periods compared", len(labels))
+
+    left, right = st.columns(2)
+    fig = px.line(totals, x="Period", y=measure, markers=True, title=f"{measure}: total per period")
+    fig.update_xaxes(categoryorder="array", categoryarray=labels)
+    left.plotly_chart(chart(fig), width="stretch")
+    pc = totals[["Period", f"{measure} vs previous %"]].dropna()
+    fig2 = px.bar(pc, x="Period", y=f"{measure} vs previous %", title="Change vs the period before (%)",
+                  color=pc[f"{measure} vs previous %"] > 0,
+                  color_discrete_map={True: "#16a34a", False: "#dc2626"})
+    fig2.update_layout(showlegend=False)
+    fig2.update_xaxes(categoryorder="array", categoryarray=labels)
+    right.plotly_chart(chart(fig2), width="stretch")
+
+    st.subheader("Totals by period")
+    st.dataframe(totals.round(2), width="stretch", hide_index=True)
+
+    if items:
+        st.subheader(f"Item by item: {measure}")
+        table = items[measure]
+        show = st.radio("Show", ["All items", "Growing", "Shrinking", "New or dropped"],
+                        horizontal=True, key="cmp_filter")
+        view = table
+        if show == "Growing":
+            view = table[table["Change (first → last)"] > 0]
+        elif show == "Shrinking":
+            view = table[table["Change (first → last)"] < 0]
+        elif show == "New or dropped":
+            view = table[table["Status"].str.startswith(("New", "Dropped"))]
+        st.dataframe(view.round(2), width="stretch", hide_index=True)
+        top = table.assign(_abs=table[labels].sum(axis=1)).nlargest(8, "_abs")["Item"]
+        long = table[table["Item"].isin(top)].melt(id_vars="Item", value_vars=labels,
+                                                   var_name="Period", value_name=measure)
+        fig3 = px.line(long, x="Period", y=measure, color="Item", markers=True,
+                       title=f"Top items over time ({measure})")
+        fig3.update_xaxes(categoryorder="array", categoryarray=labels)
+        st.plotly_chart(chart(fig3, 380), width="stretch")
+    else:
+        st.caption("Item-by-item view needs a column of names (like Product or Region) in every file.")
+
+    sheets = [("Totals by period", totals)] + [(f"Items - {m}"[:31], t) for m, t in items.items()]
+    st.download_button("Download comparison (Excel)", convert(sheets, "Excel")[0],
+                       file_name="comparison.xlsx", mime=TARGETS["Excel"][1])
+
+
+# ================================================================== home
+def page_home():
+    st.title("📊 AI Data Dashboard")
+    st.markdown("#### Turn any business file into charts, answers and a ready-to-share report.")
+    st.write("Upload a spreadsheet, a Word or PDF report, or even a photo of a table. The app "
+             "finds the data, cleans it, and explains what changed, in plain English.")
+    if st.button("Start with your file →", type="primary", key="home_start"):
+        st.switch_page(PAGES["analyze"])
+
+    st.subheader("What do you want to do?")
+    cards = [
+        ("analyze", "📈 Analyze a file", "Briefing, charts, a forecast, alerts for unusual numbers, "
+         "a chat for questions, and a styled Word or PDF report."),
+        ("compare", "🗓️ Compare months", "Upload 2 to 12 files, like 6 monthly reports, and see "
+         "what grew, shrank, appeared or disappeared."),
+        ("survey", "📋 Analyze a survey", "Rating questions, reliability (Cronbach's alpha) and "
+         "group comparisons, explained simply."),
+        ("convert", "🔁 Convert & merge", "PDF or scan to Excel, convert many files at once, or "
+         "combine files into one table."),
+        ("market", "💹 Live prices", "Six months of gold, silver, oil and copper prices with "
+         "a short briefing."),
+    ]
+    cols = st.columns(3)
+    for i, (key, title, desc) in enumerate(cards):
+        with cols[i % 3].container(border=True):
+            st.markdown(f"**{title}**")
+            st.caption(desc)
+            if st.button("Open", key=f"home_{key}", width="stretch"):
+                st.switch_page(PAGES[key])
+
+    st.subheader("How it works")
+    s1, s2, s3 = st.columns(3)
+    s1.markdown("**1. Upload**  \nExcel, CSV, Word, PDF, JSON, or a scan or photo.")
+    s2.markdown("**2. Let it work**  \nThe app finds the table and cleans the numbers for you.")
+    s3.markdown("**3. Get answers**  \nCharts, a written summary, and files you can download.")
+    st.caption("Your files are only used while you're on the page; nothing is saved. "
+               "Every tool has a sample button, so you can try it without your own data. "
+               "Built by Do Different Things · [Code on GitHub](https://github.com/Vamsimuppa/AI-Data-Dashboard)")
 
 
 # ================================================================== survey
-with tab_survey:
+def page_survey():
+    st.title("Survey analyzer")
     st.write("Upload survey results (one row per respondent). Rating questions like 1–5 or "
              "'Strongly disagree … Strongly agree' are detected automatically.")
     data_s, name_s, sample_s = upload_or_sample("Survey file", "survey", sample_survey,
@@ -625,7 +777,8 @@ with tab_survey:
 
 
 # ================================================================== convert & merge
-with tab_convert:
+def page_convert():
+    st.title("Convert & merge")
     sub_one, sub_batch, sub_merge = st.tabs(["Convert one file", "Batch convert", "Merge files"])
 
     with sub_one:
@@ -720,7 +873,8 @@ with tab_convert:
 
 
 # ================================================================== market
-with tab_market:
+def page_market():
+    st.title("Live prices")
     st.write("Daily futures prices for copper, gold, crude oil and silver (last 6 months).")
     if st.button("Load live prices"):
         from dashboard import COMMODITIES, calculate_stats, load_real_data
@@ -741,3 +895,15 @@ with tab_market:
                 fig = px.line(x=s.index, y=s.values,
                               labels={"x": "Date", "y": COMMODITIES[cname][1]}, title=cname)
                 mcols[i % 2].plotly_chart(chart(fig, 300), width="stretch")
+
+
+# ================================================================== navigation
+PAGES = {
+    "home": st.Page(page_home, title="Home", icon=":material/home:", default=True),
+    "analyze": st.Page(page_analyze, title="Analyze", icon=":material/insights:", url_path="analyze"),
+    "compare": st.Page(page_compare, title="Compare", icon=":material/compare_arrows:", url_path="compare"),
+    "survey": st.Page(page_survey, title="Survey", icon=":material/fact_check:", url_path="survey"),
+    "convert": st.Page(page_convert, title="Convert & merge", icon=":material/sync_alt:", url_path="convert"),
+    "market": st.Page(page_market, title="Live prices", icon=":material/show_chart:", url_path="prices"),
+}
+st.navigation(list(PAGES.values()), position="top").run()

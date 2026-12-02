@@ -1,5 +1,7 @@
 # AI Data Dashboard
 
+**Try it live:** https://ai-data-dashboard-jrzzydtjw84u5qs2i9wfpm.streamlit.app/
+
 A web app that turns **any business file into insight**. Upload an Excel sheet, CSV, Word document, PDF, JSON file, or even a **scanned page or photo**, and the app finds the data, cleans it, and gives you charts, a forecast, alerts for unusual numbers, answers to your questions, and a styled report you can download as Word or PDF. It also compares files, analyzes surveys, and converts or merges files in bulk.
 
 <!-- After your first run, take a screenshot of the app, save it as screenshot.png in this folder, and replace this line with: ![App screenshot](screenshot.png) -->
@@ -9,6 +11,8 @@ A web app that turns **any business file into insight**. Upload an Excel sheet, 
 Business data arrives in many formats: spreadsheets from finance, tables inside Word reports, PDFs and scans from suppliers, survey exports from research tools. Reading it usually means copying numbers by hand before anyone can analyze them. This project automates the whole path, from **raw file → clean data → analysis → AI insight → finished report**, so a manager without data skills can understand their numbers in minutes.
 
 ## Features
+
+The app has a **Home** page and a menu at the top: Analyze, Compare, Survey, Convert & merge, and Live prices.
 
 ### Analyze
 - **Reads almost any file:** CSV, TSV, TXT, Excel (.xlsx, .xls), Word (.docx), PDF, JSON, PNG and JPG
@@ -21,7 +25,11 @@ Business data arrives in many formats: spreadsheets from finance, tables inside 
 - **AI report writer:** drafts a business report you can edit, with **Word-like styling** (heading and body fonts, size, colors, line spacing, alignment, bold, italic, underline, lists) and charts, then download as **Word or PDF**
 
 ### Compare files
-- Puts two files side by side (for example October vs. November): totals, % change, item-by-item differences, and items that appear in only one file
+- Compare **2 to 12 files** at once, for example 6 monthly sales reports
+- Puts the files in month order automatically when the month is in the file name (`sales_2026_07.xlsx`, `October 2026.pdf`), or lets you set the order and names yourself
+- Total per period, change vs the period before, and a trend chart
+- Item by item across every period, with filters for growing, shrinking, new and dropped items
+- A plain-English summary of what changed, and an Excel download
 
 ### Survey analyzer
 - Detects rating questions automatically (1–5, 1–7, "Strongly disagree … Strongly agree", "Never … Always" and more)
@@ -73,12 +81,13 @@ Python · Streamlit · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfpl
 
 ```
 ai-market-dashboard/
-├── app.py            # the web app (all tabs)
+├── app.py            # the web app: Home page, menu and every page
+├── .streamlit/       # app colors and settings
 ├── data_loader.py    # reads tables from any file and detects dates and numbers
 ├── ocr.py            # reads scanned PDFs and photos
 ├── ask_data.py       # "Ask your data" chat
 ├── report.py         # report writer, styling, Word and PDF export
-├── analysis.py       # forecast, unusual numbers, file comparison
+├── analysis.py       # forecast, unusual numbers, comparing many files
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files
 ├── ai_helper.py      # all AI calls in one place

@@ -143,3 +143,128 @@ def compare(a, b, name_a="File A", name_b="File B", label_a=None, label_b=None,
     only_a = [c for c in a.columns if c not in b.columns]
     only_b = [c for c in b.columns if c not in a.columns]
     return summary, row_diff, only_a, only_b
+
+
+# ------------------------------------------------------------------ compare many periods
+import re as _re
+
+_MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+
+
+def guess_period(filename: str):
+    """
+    Guess the month a file covers from its name, e.g. 'sales_2026_07.xlsx',
+    'report-2026-07.csv', 'October 2026.pdf', 'sales_oct.xlsx'.
+    Returns (sort_key, pretty_label) or (None, None).
+    """
+    name = filename.rsplit(".", 1)[0].lower()
+    m = _re.search(r"(20\d{2})[-_ .]?(0[1-9]|1[0-2])(?!\d)", name)
+    if m:
+        y, mo = int(m.group(1)), int(m.group(2))
+        return (y, mo), pd.Timestamp(year=y, month=mo, day=1).strftime("%b %Y")
+    m = _re.search(r"(0[1-9]|1[0-2])[-_ .](20\d{2})", name)
+    if m:
+        mo, y = int(m.group(1)), int(m.group(2))
+        return (y, mo), pd.Timestamp(year=y, month=mo, day=1).strftime("%b %Y")
+    for word in _re.findall(r"[a-z]+", name):
+        key = word[:3]
+        full = ["january", "february", "march", "april", "may", "june", "july", "august",
+                "september", "october", "november", "december"][_MONTHS[key] - 1] if key in _MONTHS else ""
+        if full and len(word) >= 3 and (full.startswith(word) or word == "sept"):
+            y = _re.search(r"20\d{2}", name)
+            year = int(y.group(0)) if y else 0
+            label = pd.Timestamp(year=year or 2000, month=_MONTHS[key], day=1).strftime(
+                "%b %Y" if year else "%b")
+            return (year, _MONTHS[key]), label
+    return None, None
+
+
+def fmt_num(v) -> str:
+    """1234.0 -> '1,234'; 1234.5 -> '1,234.50'."""
+    try:
+        return f"{v:,.0f}" if float(v).is_integer() else f"{v:,.2f}"
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def compare_many(periods):
+    """
+    periods: list of dicts in time order, each {"label", "df", "label_col", "nums"}.
+    Returns dict with:
+      measures   numbers that every file has
+      totals     one row per period: total of each measure + % change vs previous
+      items      {measure: table of item x period, with change and status} (if items found)
+      highlights list of plain-English sentences
+    """
+    labels = [p["label"] for p in periods]
+    measures = [c for c in periods[0]["nums"] if all(c in p["nums"] for p in periods[1:])]
+    out = {"measures": measures, "totals": pd.DataFrame(), "items": {}, "highlights": []}
+    if not measures:
+        return out
+
+    rows = []
+    for p in periods:
+        row = {"Period": p["label"]}
+        for c in measures:
+            row[c] = p["df"][c].sum()
+        rows.append(row)
+    totals = pd.DataFrame(rows)
+    for c in measures:
+        totals[f"{c} vs previous %"] = totals[c].pct_change() * 100
+    out["totals"] = totals
+
+    has_items = all(p["label_col"] for p in periods)
+    if has_items:
+        for c in measures:
+            frames = []
+            for p in periods:
+                g = p["df"].groupby(p["df"][p["label_col"]].astype(str).str.strip())[c].sum()
+                frames.append(g.rename(p["label"]))
+            table = pd.concat(frames, axis=1)[labels]
+            first, last = table[labels[0]], table[labels[-1]]
+            table["Change (first → last)"] = last - first
+            table["Change %"] = (last / first - 1) * 100
+            present = table[labels].notna()
+
+            def status(row):
+                seen = [lab for lab in labels if row[lab]]
+                if len(seen) == len(labels):
+                    return "In every period"
+                if not row[labels[0]] and row[labels[-1]]:
+                    return f"New from {seen[0]}"
+                if row[labels[0]] and not row[labels[-1]]:
+                    return f"Dropped after {seen[-1]}"
+                return "Comes and goes"
+            table.insert(0, "Status", present.apply(status, axis=1))
+            table.index.name = "Item"
+            out["items"][c] = table.reset_index()
+
+    # Highlights in plain English
+    hl = []
+    for c in measures[:3]:
+        t = totals[c]
+        ch = (t.iloc[-1] / t.iloc[0] - 1) * 100 if t.iloc[0] else float("nan")
+        direction = "rose" if ch > 0 else "fell" if ch < 0 else "stayed flat"
+        hl.append(f"**{c}** {direction} from {fmt_num(t.iloc[0])} in {labels[0]} to "
+                  f"{fmt_num(t.iloc[-1])} in {labels[-1]} ({ch:+.1f}%).")
+        pc = totals[f"{c} vs previous %"]
+        if pc.notna().sum() >= 2:
+            up, down = pc.idxmax(), pc.idxmin()
+            hl.append(f"Biggest jump in {c}: **{labels[up]}** ({pc[up]:+.1f}% vs the period before). "
+                      f"Biggest drop: **{labels[down]}** ({pc[down]:+.1f}%).")
+    if out["items"]:
+        c = measures[0]
+        t = out["items"][c].dropna(subset=["Change (first → last)"])
+        if not t.empty:
+            g, d = t.loc[t["Change (first → last)"].idxmax()], t.loc[t["Change (first → last)"].idxmin()]
+            hl.append(f"Strongest grower in {c}: **{g['Item']}** ({'+' if g['Change (first → last)'] >= 0 else ''}{fmt_num(g['Change (first → last)'])}). "
+                      f"Weakest: **{d['Item']}** ({'+' if d['Change (first → last)'] >= 0 else ''}{fmt_num(d['Change (first → last)'])}).")
+        new = out["items"][c][out["items"][c]["Status"].str.startswith("New")]["Item"].tolist()
+        gone = out["items"][c][out["items"][c]["Status"].str.startswith("Dropped")]["Item"].tolist()
+        if new:
+            hl.append("New items: " + ", ".join(f"**{x}**" for x in new) + ".")
+        if gone:
+            hl.append("Dropped items: " + ", ".join(f"**{x}**" for x in gone) + ".")
+    out["highlights"] = hl
+    return out
