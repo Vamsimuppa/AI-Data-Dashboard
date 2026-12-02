@@ -485,7 +485,6 @@ def sample_months() -> list[tuple[bytes, str]]:
 
 
 def page_compare():
-    st.title("Compare files")
     st.write("Upload **2 to 12 files** of the same kind, like 6 monthly sales reports, and see "
              "how the numbers change from one period to the next.")
     ups = st.file_uploader("Files to compare", type=FILE_TYPES, accept_multiple_files=True,
@@ -652,6 +651,9 @@ def page_home():
             st.markdown(f"**{title}**")
             st.caption(desc)
             if st.button("Open", key=f"home_{key}", width="stretch"):
+                if key in TOOLS:
+                    st.session_state["tools_view"] = TOOLS[key]
+                    st.switch_page(PAGES["tools"])
                 st.switch_page(PAGES[key])
 
     st.subheader("How it works")
@@ -666,7 +668,6 @@ def page_home():
 
 # ================================================================== survey
 def page_survey():
-    st.title("Survey analyzer")
     st.write("Upload survey results (one row per respondent). Rating questions like 1–5 or "
              "'Strongly disagree … Strongly agree' are detected automatically.")
     data_s, name_s, sample_s = upload_or_sample("Survey file", "survey", sample_survey,
@@ -778,7 +779,6 @@ def page_survey():
 
 # ================================================================== convert & merge
 def page_convert():
-    st.title("Convert & merge")
     sub_one, sub_batch, sub_merge = st.tabs(["Convert one file", "Batch convert", "Merge files"])
 
     with sub_one:
@@ -897,13 +897,30 @@ def page_market():
                 mcols[i % 2].plotly_chart(chart(fig, 300), width="stretch")
 
 
+# ================================================================== data tools
+TOOLS = {"compare": "Compare files", "survey": "Survey analyzer", "convert": "Convert & merge"}
+TOOL_PAGES = {"Compare files": page_compare, "Survey analyzer": page_survey,
+              "Convert & merge": page_convert}
+
+
+def page_tools():
+    st.title("Data tools")
+    st.caption("Compare many files, analyze a survey, or convert and merge files.")
+    if st.session_state.get("tools_view") not in TOOL_PAGES:
+        st.session_state["tools_view"] = st.session_state.get("tools_last", "Compare files")
+    choice = st.segmented_control("Tool", list(TOOL_PAGES), key="tools_view",
+                                  label_visibility="collapsed")
+    choice = choice or st.session_state.get("tools_last", "Compare files")
+    st.session_state["tools_last"] = choice
+    st.divider()
+    TOOL_PAGES[choice]()
+
+
 # ================================================================== navigation
 PAGES = {
     "home": st.Page(page_home, title="Home", icon=":material/home:", default=True),
     "analyze": st.Page(page_analyze, title="Analyze", icon=":material/insights:", url_path="analyze"),
-    "compare": st.Page(page_compare, title="Compare", icon=":material/compare_arrows:", url_path="compare"),
-    "survey": st.Page(page_survey, title="Survey", icon=":material/fact_check:", url_path="survey"),
-    "convert": st.Page(page_convert, title="Convert & merge", icon=":material/sync_alt:", url_path="convert"),
+    "tools": st.Page(page_tools, title="Data tools", icon=":material/construction:", url_path="tools"),
     "market": st.Page(page_market, title="Live prices", icon=":material/show_chart:", url_path="prices"),
 }
 st.navigation(list(PAGES.values()), position="top").run()

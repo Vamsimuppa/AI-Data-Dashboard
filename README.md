@@ -12,7 +12,7 @@ Business data arrives in many formats: spreadsheets from finance, tables inside 
 
 ## Features
 
-The app has a **Home** page and a menu at the top: Analyze, Compare, Survey, Convert & merge, and Live prices.
+The app has a **Home** page and a menu at the top: **Analyze**, **Data tools** (Compare files, Survey analyzer, and Convert & merge, switched with buttons at the top of the page), and **Live prices**.
 
 ### Analyze
 - **Reads almost any file:** CSV, TSV, TXT, Excel (.xlsx, .xls), Word (.docx), PDF, JSON, PNG and JPG
