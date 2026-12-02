@@ -49,6 +49,7 @@ MOOD = [  # name, ticker, unit, what it tells you
     ("Crude oil (WTI)", "CL=F", "$/bbl", "Feeds into fuel and shipping costs"),
 ]
 NAME = {t: n for _, n, t, _, _ in INDEXES}
+TZ_OF = {t: (tz, hours) for _, _, t, tz, hours in INDEXES}
 ALL_TICKERS = tuple([t for _, _, t, _, _ in INDEXES] + [t for _, t, _, _ in MOOD])
 
 # Fed meetings: (first day, decision day, note). Source: federalreserve.gov
@@ -92,10 +93,110 @@ def fmt_pct(v):
 
 
 # ================================================================== MARKETS
+ALL_NAMES = {**NAME, **{t: n for n, t, _, _ in MOOD}}
+REGION = {t: r for r, _, t, _, _ in INDEXES}
+
+
+def open_chart(ticker: str):
+    st.session_state["mk_index"] = ticker
+
+
+def close_chart():
+    st.session_state.pop("mk_index", None)
+    st.session_state.pop("mk_table", None)  # forget the clicked table row
+
+
+def chart_button(ticker: str, label: str = "Open chart →", key: str | None = None):
+    st.button(label, key=key or f"open_{ticker}", type="tertiary", on_click=open_chart, args=(ticker,))
+
+
+def jump(view: str, ticker: str):
+    """Leave the chart page for another Markets view, keeping the same index."""
+    close_chart()
+    st.session_state["mk_view"] = view
+    if view == "Why did it move?" and ticker in NAME:
+        st.session_state["why_market"] = NAME[ticker]
+    if view == "Time machine" and ticker in NAME:
+        st.session_state["tm_markets"] = [NAME[ticker]]
+
+
+def index_detail(ticker: str):
+    name = ALL_NAMES.get(ticker, ticker)
+    st.button("← Back to Markets", on_click=close_chart, key="det_back")
+    options = list(ALL_NAMES)
+    pick = st.selectbox("Index", options, index=options.index(ticker), format_func=ALL_NAMES.get,
+                        key="det_pick", label_visibility="collapsed")
+    if pick != ticker:
+        st.session_state["mk_index"] = pick
+        st.rerun()
+    st.subheader(f"{REGION.get(ticker, '📊')} {name}")
+
+    prices, sources, loaded = load_prices(ALL_TICKERS)
+    if ticker not in prices:
+        st.warning(f"{name} isn't available right now. Please try again in a few minutes.")
+        return
+    s = prices[ticker]
+    c = changes(s)
+    year = s[s.index >= s.index[-1] - pd.Timedelta(days=365)]
+    hi, lo = year.max(), year.min()
+    one_year = (s.iloc[-1] / year.iloc[0] - 1) * 100 if len(year) > 1 else float("nan")
+    if ticker in TZ_OF:
+        st.caption(f"{market_status(*TZ_OF[ticker])[0]} · last price {c['As of']} · source: "
+                   f"{sources.get(ticker, '')}")
+    m = st.columns([1.7, 1, 1, 1, 1, 1.3])
+    m[0].metric("Last", f"{c['Last']:,.2f}", f"{c['1 day %']:+.2f}% today",
+                delta_color="inverse" if ticker == "^VIX" else "normal")
+    for col, (label, key) in zip(m[1:4], [("1 week", "1 week %"), ("1 month", "1 month %"),
+                                          ("This year", "Year to date %")]):
+        col.metric(label, fmt_pct(c[key]))
+    m[4].metric("1 year", fmt_pct(one_year))
+    m[5].metric("From 1-year high", fmt_pct((s.iloc[-1] / hi - 1) * 100))
+
+    period = st.segmented_control("Period", ["1M", "3M", "6M", "1Y", "5Y", "Max"], default="6M",
+                                  key="det_period") or "6M"
+    if period in ("5Y", "Max"):
+        hist, _ = load_history((ticker,))
+        full = hist.get(ticker, s)
+    else:
+        full = s
+    days = {"1M": 31, "3M": 92, "6M": 183, "1Y": 366, "5Y": 1827}.get(period)
+    view = full[full.index >= full.index[-1] - pd.Timedelta(days=days)] if days else full
+    show_avg = st.toggle("Show 50-day and 200-day averages", value=False, key="det_avg")
+    up = view.iloc[-1] >= view.iloc[0]
+    color = "#16a34a" if up else "#dc2626"
+    fig = go.Figure(go.Scatter(x=view.index, y=view.values, mode="lines", name=name,
+                               line=dict(color=color, width=2), fill="tozeroy",
+                               fillcolor="rgba(22,163,74,0.08)" if up else "rgba(220,38,38,0.08)"))
+    if show_avg:
+        for n, dash in ((50, "dot"), (200, "dash")):
+            avg = full.rolling(n).mean().reindex(view.index)
+            fig.add_trace(go.Scatter(x=avg.index, y=avg.values, mode="lines", name=f"{n}-day average",
+                                     line=dict(width=1.5, dash=dash, color="#6b7280")))
+    pad = (view.max() - view.min()) * 0.08 or view.iloc[-1] * 0.02
+    change = (view.iloc[-1] / view.iloc[0] - 1) * 100
+    fig.update_layout(height=430, margin=dict(l=10, r=10, t=45, b=10), hovermode="x unified",
+                      title=f"{name}: {change:+.1f}% over {period}",
+                      yaxis=dict(range=[view.min() - pad, view.max() + pad]),
+                      legend=dict(orientation="h", y=-0.12))
+    st.plotly_chart(fig, width="stretch", key="det_chart")
+    st.caption(f"1-year range: {lo:,.2f} to {hi:,.2f}. Prices may be delayed. For education only, "
+               "not investment advice.")
+
+    if ticker in NAME:
+        b1, b2, _ = st.columns([1, 1, 2])
+        b1.button("🤔 Why did it move?", on_click=jump, args=("Why did it move?", ticker),
+                  key="det_why", width="stretch")
+        b2.button("⏳ Time machine", on_click=jump, args=("Time machine", ticker),
+                  key="det_tm", width="stretch")
+
+
 def page_markets():
     st.title("Markets")
     st.caption("The world's main stock indexes, the signals that move them, and tools to "
                "understand them. For education only, not investment advice.")
+    if st.session_state.get("mk_index"):
+        index_detail(st.session_state["mk_index"])
+        return
     view = st.segmented_control("View", ["World markets", "Why did it move?", "Time machine"],
                                 default="World markets", key="mk_view", label_visibility="collapsed")
     view = view or "World markets"
@@ -133,6 +234,7 @@ def world_markets():
                 st.metric(name, f"{c['Last']:,.2f}", f"{c['1 day %']:+.2f}% today")
                 st.plotly_chart(spark(prices[ticker], c["1 day %"] >= 0), width="stretch",
                                 config={"displayModeBar": False}, key=f"spark_{ticker}")
+                chart_button(ticker)
 
     st.subheader("Market mood")
     cols = st.columns(len(MOOD))
@@ -145,6 +247,8 @@ def world_markets():
         label = name + (f" ({unit})" if unit and unit != "%" else "")
         col.metric(label, val, f"{c['1 day %']:+.2f}%", help=help_text,
                    delta_color="inverse" if ticker == "^VIX" else "normal")
+        with col:
+            chart_button(ticker)
 
     st.subheader("Compare indexes")
     left, right = st.columns([3, 1])
@@ -172,11 +276,18 @@ def world_markets():
         if ticker not in prices:
             continue
         c = changes(prices[ticker])
-        table.append({"Market": region.split(" ", 1)[1], "Name": name, "Last": c["Last"],
+        table.append({"_t": ticker, "Market": region.split(" ", 1)[1], "Name": name, "Last": c["Last"],
                       "1 day %": c["1 day %"], "1 week %": c["1 week %"], "1 month %": c["1 month %"],
                       "Year to date %": c["Year to date %"], "As of": c["As of"],
                       "Source": sources.get(ticker, "")})
-    st.dataframe(pd.DataFrame(table).round(2), width="stretch", hide_index=True)
+    tdf = pd.DataFrame(table).round(2)
+    st.caption("Click a row to open its chart.")
+    event = st.dataframe(tdf.drop(columns="_t"), width="stretch", hide_index=True,
+                         on_select="rerun", selection_mode="single-row", key="mk_table")
+    rows = event.selection.rows if event else []
+    if rows:
+        open_chart(tdf.iloc[rows[0]]["_t"])
+        st.rerun()
     missing = [NAME.get(t, t) for t in ALL_TICKERS if t not in prices]
     if missing:
         st.caption("Not available right now: " + ", ".join(missing))
@@ -484,7 +595,12 @@ def key_dates():
         if day < today or (region != "All" and reg != region):
             continue
         n = (day - today).days
-        rows.append({"Date": f"{day:%a %b %-d, %Y}", "Time": t or "—", "Event": event, "Region": reg,
+        if not t:
+            from home_page import event_time
+            t = f"{event_time(d, t, event):%-I:%M %p ET}".replace("AM", "a.m.").replace("PM", "p.m.")
+            if event.startswith("Reserve Bank of India"):
+                t = "about " + t + " (previous evening)" if event_time(d, '', event).date() < day else "about " + t
+        rows.append({"Date": f"{day:%a %b %-d, %Y}", "Time": t, "Event": event, "Region": reg,
                      "When": "Today" if n == 0 else "Tomorrow" if n == 1 else f"In {n} days",
                      "Source": url})
     if not rows:
@@ -495,4 +611,5 @@ def key_dates():
                                                                       display_text="Open")})
     st.caption(f"Dates taken from official government and central-bank websites, checked on "
                f"{KEY_DATES_CHECKED}. Times are US Eastern; central banks outside the US announce "
-               "in their own morning or midday.")
+               "at their usual times: Bank of England 12:00 London, ECB 2:15 p.m. Frankfurt, RBI about "
+               "10:00 a.m. India time.")

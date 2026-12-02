@@ -12,7 +12,16 @@ Business data arrives in many formats: spreadsheets from finance, tables inside 
 
 ## Features
 
-The app has a menu at the top: **Home** (being redesigned), **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **Markets** and **News**.
+The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **Markets** and **News**.
+
+### Home
+- **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
+- **Today in one sentence:** a headline summing up the world's markets, written from the day's numbers
+- **Living globe:** turns to face the markets open right now, with each market glowing green or red and a shadow where it's night
+- **Market weather report:** each city's market as weather, from sunny to stormy, plus a "fear temperature"
+- **Countdown** to the next big moment (Fed, inflation, jobs, central bank decisions), ticking live
+- **One year ago today:** what 1,000 invested a year ago in each market is worth now
+- **World market race:** an animated race of this year's performance, week by week
 
 ### Analyze
 - **Reads almost any file:** CSV, TSV, TXT, Excel (.xlsx, .xls), Word (.docx), PDF, JSON, PNG and JPG
@@ -44,6 +53,7 @@ The app has a menu at the top: **Home** (being redesigned), **AI Data Dashboard*
 - **Merge** many files into one table (columns matched by name, with a source column)
 
 ### Markets
+- **Click any index** (a card, a mood number, a table row, a weather line or a race bar on Home) to open its own chart page: 1 month to its full history, 50- and 200-day averages, key numbers, and shortcuts to "Why did it move?" and the Time machine
 - **World markets:** live levels and daily changes for the S&P 500, Dow Jones, Nasdaq, FTSE 100, DAX, Euro Stoxx 50, Nifty 50, Sensex, Shanghai Composite, Hang Seng and Nikkei 225, with open/closed status and mini charts
 - **Market mood:** the VIX fear gauge, US 10-year yield, US dollar index, gold and crude oil
 - **Compare indexes** over 1 month, 6 months or 1 year, and a full table with each price's date and source
@@ -102,6 +112,7 @@ ai-market-dashboard/
 ├── analysis.py       # forecast, unusual numbers, comparing many files
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files
+├── home_page.py      # the Home page
 ├── markets_news.py   # the Markets and News pages
 ├── market_data.py    # free market prices, time machine, biggest moves
 ├── news_feeds.py     # news feeds, importance ranking, key dates
