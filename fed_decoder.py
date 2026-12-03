@@ -49,8 +49,12 @@ def extract_statement(page_html: str) -> list[str]:
     paras = [re.sub(r"\s+", " ", p.get_text(" ", strip=True)).strip() for p in root.find_all("p")]
     paras = [p for p in paras if p]
     # start at the first real paragraph of the statement
-    start = next((i for i, p in enumerate(paras)
-                  if len(p) > 120 and ("Committee" in p or "indicators" in p.lower())), 0)
+    # Newer statements open with "The Federal Open Market Committee approved the following
+    # statement for release by a 10 – 2 vote:"; older ones start with the economy paragraph.
+    start = next((i for i, p in enumerate(paras) if "approved the following statement" in p), None)
+    if start is None:
+        start = next((i for i, p in enumerate(paras)
+                      if len(p) > 120 and ("Committee" in p or "indicators" in p.lower())), 0)
     out, seen_vote = [], False
     for p in paras[start:]:
         if p.lower().startswith(STOP_AT):
@@ -96,7 +100,8 @@ def _to_num(txt: str) -> float:
 def read_decision(paras: list[str]) -> dict:
     """Pick out the rate range, the action and the vote from a statement."""
     text = " ".join(paras)
-    info = {"low": None, "high": None, "action": "unknown", "for": None, "against": [], "dissent": ""}
+    info = {"low": None, "high": None, "action": "unknown", "for": None, "against": [], "dissent": "",
+            "against_n": 0}
     m = re.search(r"target range for the federal funds rate (?:by [\d\-/]+ percentage point )?"
                   r"(?:at|to) ([\d\-/]+) to ([\d\-/]+) percent", text)
     if m:
@@ -123,11 +128,18 @@ def read_decision(paras: list[str]) -> dict:
     vf = re.search(r"Voting for (?:the|this) (?:monetary policy )?action (?:was|were) (.+?)(?=\s+Voting against|\Z)", text)
     if vf:
         info["for"] = len(names(vf.group(1)))
+    # newer format: "...approved the following statement for release by a 10 – 2 vote"
+    vc = re.search(r"by an? (\d+)\s*[–—-]\s*(\d+) vote", text)
+    if vc:
+        info["for"], info["against_n"] = int(vc.group(1)), int(vc.group(2))
+    elif re.search(r"by a unanimous vote|unanimously", text):
+        info["against_n"] = 0
     va = re.search(r"Voting against (?:the|this) (?:monetary policy )?action (?:was|were) (.+?)\Z", text)
     if va:
         info["against"] = names(va.group(1))
         why = re.findall(r"who (preferred[^;]*?)(?:;|\.(?:\s|$)|$)", va.group(1))
         info["dissent"] = "; ".join(w.strip() for w in why)
+        info["against_n"] = max(info["against_n"], len(info["against"]))
     return info
 
 

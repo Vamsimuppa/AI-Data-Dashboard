@@ -348,13 +348,12 @@ def why_did_it_move():
     st.plotly_chart(fig, width="stretch")
 
     st.markdown(f"**News from {day:%b %-d} and the morning after**")
-    items, error = news_for_day(ticker, day.strftime("%Y-%m-%d"))
+    items, error, news_source = news_for_day(ticker, day.strftime("%Y-%m-%d"))
     if error:
         st.warning(error + " Try again in a minute.")
         return
     if not items:
-        st.info("No headlines were found for that day. The free news search covers about the "
-                "last 3 months.")
+        st.info("No headlines were found for that day. Try another day from the list.")
         return
 
     prompt = (f"On {day:%B %d, %Y}, the {name} index {word} {abs(move):.2f}% (a normal day moves "
@@ -372,8 +371,8 @@ def why_did_it_move():
     for it in items:
         tag = {"Very important": "🔴 ", "Important": "🟠 "}.get(it["level"], "")
         st.markdown(f"- {tag}[{it['title']}]({it['link']}) · *{it['source']}*")
-    st.caption("News search: GDELT Project (free). Headlines may be from any time that day, before "
-               "or after the market closed.")
+    st.caption(f"News search: {news_source or 'GDELT and Google News'} (free). Headlines may be from "
+               "the day before to the day after, before or after the market closed.")
 
 
 # ------------------------------------------------------------------ Market time machine
@@ -559,7 +558,7 @@ def fed_decoder_view():
     c1, c2, c3 = st.columns(3)
     move = {"raised": "Raised", "lowered": "Lowered", "held": "Held"}.get(info_new["action"], "–")
     c1.metric("Decision", move, rate_text(info_new), delta_color="off")
-    votes = f"{info_new['for']}–{len(info_new['against'])}" if info_new["for"] else "–"
+    votes = f"{info_new['for']}–{info_new.get('against_n', len(info_new['against']))}" if info_new["for"] else "–"
     c2.metric("Vote (for–against)", votes)
     c3.metric("Same as last statement", f"{stats['similarity']:.0f}%",
               f"{stats['changed_paras']} paragraph(s) changed", delta_color="off")

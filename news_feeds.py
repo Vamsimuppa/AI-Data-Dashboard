@@ -5,7 +5,7 @@ Free news for the News page and "Why did it move?".
 
   load_market_news()  headlines from free public RSS feeds, tagged by region and ranked
   load_fed_news()     the Federal Reserve's own press-release feeds
-  news_for_day()      headlines about a market on a given day (GDELT, free, ~3 months back)
+  news_for_day()      headlines about a market on a given day (GDELT, then Google News; both free)
   KEY_DATES           official release and decision dates
 """
 
@@ -53,11 +53,14 @@ IMPORTANT = [
     "alphabet", "google", "meta", "tesla", "reliance", "\\btcs\\b", "infosys", "hdfc", "alibaba",
     "tencent", "stocks", "shares", "markets", "nifty", "sensex", "s&p 500", "dow", "nasdaq", "ftse",
     "dax", "hang seng", "nikkei", "shanghai", "yield", "treasury", "dollar", "gold", "bond",
+    r"\bjobs\b", "hiring", "layoffs", "retail sales", "manufacturing", "housing", "rupee", r"\byen\b",
+    "consumer", "economy", "economic",
 ]
 REGIONS = {
     "India": ["india", "nifty", "sensex", "rbi", "rupee", "mumbai", "reliance", "tcs", "infosys",
               "hdfc", "adani", "sebi"],
     "China & Asia": ["china", "chinese", "beijing", "shanghai", "hong kong", "hang seng", "yuan",
+                     "vietnam", "singapore", "indonesia", "kospi", "malaysia", "thailand", "philippines",
                      "pboc", "japan", "nikkei", "tokyo", "yen", "asia", "korea", "taiwan",
                      "alibaba", "tencent"],
     "UK & Europe": ["uk ", "britain", "british", "london", "ftse", "bank of england", "sterling",
@@ -69,11 +72,18 @@ REGIONS = {
 
 
 def importance(title: str, summary: str = "") -> tuple[str, int]:
+    # Judge by the headline: summaries often mention unrelated topics
+    head = f" {title} ".lower()
     text = f" {title} {summary} ".lower()
-    big = sum(bool(re.search(p, text)) for p in VERY_IMPORTANT)
-    moves = sum(w in text for w in BIG_MOVES)
-    mid = sum(bool(re.search(p, text)) for p in IMPORTANT)
+    big = sum(bool(re.search(p, head)) for p in VERY_IMPORTANT)
+    moves = sum(w in head for w in BIG_MOVES)
+    mid = sum(bool(re.search(p, head)) for p in IMPORTANT) + (
+        1 if any(re.search(p, text) for p in IMPORTANT) and not big else 0)
     score = big * 3 + moves * 2 + mid
+    tips = re.search(r"stocks? to buy|which .* to buy|right time to buy|target price|stop loss|"
+                     r"technical picks|buy or sell|prediction", head)
+    if tips:
+        return "Other", score
     if big or (moves and mid):
         return "Very important", score
     if mid >= 2 or moves or (mid and len(title) > 40):
@@ -82,14 +92,18 @@ def importance(title: str, summary: str = "") -> tuple[str, int]:
 
 
 def region_of(title: str, summary: str, default: str) -> str:
-    if default:
-        return default
-    text = f" {title} {summary} ".lower()
-    best, hits = "US", 0
+    """Decide by the headline's words first; the source's home region only breaks ties."""
+    text = f" {title} ".lower()
+    best, hits = (default or "US"), 0
     for reg, words in REGIONS.items():
         n = sum(w in text for w in words)
-        if n > hits:
+        if n > hits or (n == hits and n > 0 and reg == default):
             best, hits = reg, n
+    if hits == 0 and not default:
+        summary_text = f" {summary} ".lower()
+        for reg, words in REGIONS.items():
+            if any(w in summary_text for w in words):
+                return reg
     return best
 
 
@@ -207,36 +221,82 @@ MARKET_QUERIES = {  # words that describe each market in news
 }
 
 
-@st.cache_data(ttl=6 * 60 * 60, show_spinner="Looking up the news from that day...")
-def news_for_day(ticker: str, day: str, max_items: int = 12):
-    """
-    Headlines about a market on `day` (YYYY-MM-DD) and the morning after, from GDELT's
-    free news search (covers roughly the last 3 months). Returns (items, error).
-    """
+# Plain search words for Google News (a free backup when GDELT doesn't answer)
+SIMPLE_QUERIES = {
+    "^GSPC": ("Wall Street stocks S&P 500", "US"), "^DJI": ("Dow Jones stocks", "US"),
+    "^IXIC": ("Nasdaq stocks", "US"), "^FTSE": ("FTSE 100 London stocks", "GB"),
+    "^GDAXI": ("DAX German stocks", "GB"), "^STOXX50E": ("European stocks", "GB"),
+    "^NSEI": ("Nifty Sensex stock market", "IN"), "^BSESN": ("Sensex Nifty stock market", "IN"),
+    "000001.SS": ("China stocks Shanghai Composite", "US"), "^HSI": ("Hang Seng Hong Kong stocks", "US"),
+    "^N225": ("Nikkei Japan stocks", "US"),
+}
+
+
+def _gdelt(ticker: str, d: date):
     q = MARKET_QUERIES.get(ticker, '("stock market" OR stocks)') + " sourcelang:english"
-    d = date.fromisoformat(day)
     start = datetime(d.year, d.month, d.day) - timedelta(hours=6)
     end = start + timedelta(hours=36)
     params = {"query": q, "mode": "artlist", "format": "json", "maxrecords": 75,
               "sort": "hybridrel", "startdatetime": start.strftime("%Y%m%d%H%M%S"),
               "enddatetime": end.strftime("%Y%m%d%H%M%S")}
-    try:
-        r = requests.get("https://api.gdeltproject.org/api/v2/doc/doc", params=params,
-                         headers=HEADERS, timeout=20)
-        r.raise_for_status()
-        arts = r.json().get("articles", []) if r.text.strip().startswith("{") else []
-    except Exception as e:
-        return [], f"The news search isn't answering right now ({type(e).__name__})."
+    r = requests.get("https://api.gdeltproject.org/api/v2/doc/doc", params=params,
+                     headers=HEADERS, timeout=15)
+    r.raise_for_status()
+    arts = r.json().get("articles", []) if r.text.strip().startswith("{") else []
+    return [(_strip_html(a.get("title", "")), a.get("url", ""), a.get("domain", "")) for a in arts]
+
+
+def _google_news(ticker: str, d: date):
+    words, country = SIMPLE_QUERIES.get(ticker, ("stock market", "US"))
+    q = f"{words} after:{d - timedelta(days=1):%Y-%m-%d} before:{d + timedelta(days=2):%Y-%m-%d}"
+    lang = {"IN": "en-IN", "GB": "en-GB"}.get(country, "en-US")
+    url = "https://news.google.com/rss/search"
+    r = requests.get(url, params={"q": q, "hl": lang, "gl": country, "ceid": f"{country}:en"},
+                     headers=HEADERS, timeout=15)
+    r.raise_for_status()
+    import feedparser
+
+    out = []
+    for e in feedparser.parse(r.content).entries[:60]:
+        title = _strip_html(e.get("title", ""))
+        source = (e.get("source") or {}).get("title", "") if isinstance(e.get("source"), dict) else ""
+        if source and title.endswith(" - " + source):
+            title = title[: -len(source) - 3]
+        out.append((title, e.get("link", ""), source or "Google News"))
+    return out
+
+
+@st.cache_data(ttl=6 * 60 * 60, show_spinner="Looking up the news from that day...")
+def news_for_day(ticker: str, day: str, max_items: int = 12):
+    """
+    Headlines about a market around `day` (YYYY-MM-DD). Tries GDELT first, then Google News,
+    both free. Returns (items, error, source_used).
+    """
+    d = date.fromisoformat(day)
+    found, used, errors = [], [], []
+    for name, fn in (("GDELT", _gdelt), ("Google News", _google_news)):
+        try:
+            got = fn(ticker, d)
+        except Exception as e:
+            errors.append(f"{name}: {type(e).__name__}")
+            continue
+        if got:
+            found += got
+            used.append(name)
+            break
     items = []
-    for a in arts:
-        title = _strip_html(a.get("title", ""))
-        if not title or any(_same_story(title, i["title"]) for i in items):
+    for title, link, source in found:
+        if not title or not link.startswith("http") or any(_same_story(title, i["title"]) for i in items):
             continue
         level, score = importance(title)
-        items.append({"title": title, "link": a.get("url", ""), "source": a.get("domain", ""),
-                      "score": score, "level": level})
+        items.append({"title": title, "link": link, "source": source, "score": score, "level": level})
     items.sort(key=lambda x: x["score"], reverse=True)
-    return items[:max_items], None
+    relevant = [i for i in items if i["level"] != "Other"]
+    if len(relevant) >= 3:  # hide unrelated stories when there are enough relevant ones
+        items = relevant
+    if not items and errors:
+        return [], "The news search isn't answering right now (" + "; ".join(errors) + ").", ""
+    return items[:max_items], None, " and ".join(used)
 
 
 # ------------------------------------------------------------------ key dates (official sources)
