@@ -15,11 +15,13 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import html
+
 import streamlit as st
 
 from ai_helper import ask_ai, current_api_key
-from fed_decoder import (DECISION_DAYS, compare_statements, explain, fetch_statement,
-                         read_decision, rate_text, statement_url)
+from fed_decoder import (DECISION_DAYS, DEL_STYLE, INS_STYLE, compare_statements, explain,
+                         fetch_statement, list_changes, read_decision, rate_text, statement_url)
 from market_data import biggest_moves, changes, load_history, load_prices, time_machine
 from news_feeds import (KEY_DATES, KEY_DATES_CHECKED, ago, load_fed_news, load_market_news,
                         news_for_day)
@@ -528,8 +530,8 @@ def fed_watch():
 
 def fed_decoder_view():
     st.subheader("🔍 Fed Decoder")
-    st.write("Every Fed statement compared with the one before it, word by word. "
-             "Red words were removed, green words were added.")
+    st.write("Every Fed statement compared with the one before it: what the Fed decided, "
+             "and exactly which words it changed.")
     today = today_et()
     past = [d for d in DECISION_DAYS if date.fromisoformat(d) <= today][1:]
     nxt = next((d for d in DECISION_DAYS if date.fromisoformat(d) > today), None)
@@ -568,17 +570,40 @@ def fed_decoder_view():
     st.markdown(text)
     st.caption(source)
 
-    st.markdown(f"**Word by word: {date.fromisoformat(old_day):%b %-d} → {date.fromisoformat(new_day):%b %-d, %Y}**")
-    only = st.toggle("Show only changed paragraphs", value=True, key="dec_only")
-    for r in rows:
-        if only and not r["changed"]:
-            continue
-        label = {"new paragraph": "🆕 New paragraph", "removed paragraph": "🗑️ Removed paragraph",
-                 "edited": "✏️ Changed"}.get(r["kind"], "")
-        with st.container(border=True):
-            if label:
-                st.caption(label)
-            st.html(f"<div style='line-height:1.7;font-size:1rem'>{r['html']}</div>")
+    od, nd = date.fromisoformat(old_day), date.fromisoformat(new_day)
+    st.markdown(f"**Before → Now: {od:%B %-d} statement vs {nd:%B %-d, %Y} statement**")
+    changes = list_changes(old, new)
+    if changes:
+        cell = "padding:8px 10px;border-top:1px solid rgba(128,128,128,0.25);vertical-align:top"
+        body = "".join(
+            f"<tr><td style='{cell};color:#e5484d'>{html.escape(c['Before']) or '<i>(nothing — new)</i>'}</td>"
+            f"<td style='{cell};text-align:center;opacity:.6'>→</td>"
+            f"<td style='{cell};color:#30a46c;font-weight:600'>{html.escape(c['Now']) or '<i>(removed)</i>'}</td></tr>"
+            for c in changes)
+        st.html("<table style='width:100%;border-collapse:collapse;font-size:0.98rem;line-height:1.5'>"
+                f"<thead><tr><th style='text-align:left;padding:6px 10px;width:42%'>Before ({od:%b %-d})</th>"
+                "<th style='width:6%'></th>"
+                f"<th style='text-align:left;padding:6px 10px'>Now ({nd:%b %-d})</th></tr></thead>"
+                f"<tbody>{body}</tbody></table>")
+    else:
+        st.success("Nothing changed: the wording is exactly the same as last time.")
+
+    with st.expander("See the full statement with every change marked"):
+        st.html(
+            "<div style='display:flex;flex-wrap:wrap;gap:6px 18px;font-size:0.92rem;margin:0 0 6px'>"
+            f"<span><del style=\"{DEL_STYLE}\">red, crossed out</del> = in the {od:%B %-d} statement, removed now</span>"
+            f"<span><ins style=\"{INS_STYLE}\">green</ins> = new in the {nd:%B %-d} statement</span>"
+            "<span>normal text = no change</span></div>")
+        only = st.toggle("Show only changed paragraphs", value=True, key="dec_only")
+        for r in rows:
+            if only and not r["changed"]:
+                continue
+            label = {"new paragraph": "🆕 New paragraph", "removed paragraph": "🗑️ Removed paragraph",
+                     "edited": "✏️ Changed"}.get(r["kind"], "")
+            with st.container(border=True):
+                if label:
+                    st.caption(label)
+                st.html(f"<div style='line-height:1.7;font-size:1rem'>{r['html']}</div>")
     st.caption(f"Sources: [statement of {pick}]({statement_url(new_day)}) and "
                f"[the one before]({statement_url(old_day)}) on federalreserve.gov.")
 

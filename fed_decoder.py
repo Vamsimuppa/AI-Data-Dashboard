@@ -153,6 +153,48 @@ def rate_text(info: dict) -> str:
 
 
 # ------------------------------------------------------------------ comparing
+# see-through colors, so they look right on both light and dark backgrounds
+DEL_STYLE = ("background:rgba(229,72,77,0.16);color:#e5484d;text-decoration:line-through;"
+             "padding:0 3px;border-radius:3px")
+INS_STYLE = ("background:rgba(48,164,108,0.18);color:#30a46c;text-decoration:none;font-weight:600;"
+             "padding:0 3px;border-radius:3px")
+
+
+def list_changes(old: list[str], new: list[str]) -> list[dict]:
+    """
+    Every change as a plain "Before -> Now" pair, for people who don't want to read
+    marked-up text. Changes only 1-2 words apart are joined into one phrase.
+    """
+    out = []
+    sm = difflib.SequenceMatcher(None, old, new, autojunk=False)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            continue
+        olds, news = old[i1:i2], new[j1:j2]
+        for k in range(max(len(olds), len(news))):
+            o = olds[k] if k < len(olds) else ""
+            n = news[k] if k < len(news) else ""
+            if not o:
+                out.append({"Type": "New paragraph", "Before": "", "Now": n})
+                continue
+            if not n:
+                out.append({"Type": "Removed paragraph", "Before": o, "Now": ""})
+                continue
+            a, b = o.split(), n.split()
+            ops = [x for x in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+                   if x[0] != "equal"]
+            groups = []
+            for x in ops:
+                if groups and x[1] - groups[-1][2] <= 2 and x[3] - groups[-1][4] <= 2:
+                    groups[-1] = (groups[-1][0], groups[-1][1], x[2], groups[-1][3], x[4])
+                else:
+                    groups.append(x)
+            for _, a1, a2, b1, b2 in groups:
+                out.append({"Type": "Changed wording", "Before": " ".join(a[a1:a2]),
+                            "Now": " ".join(b[b1:b2])})
+    return out
+
+
 def word_diff_html(old: str, new: str) -> str:
     """Words removed in red strike-through, words added in green."""
     a, b = old.split(), new.split()
@@ -162,11 +204,9 @@ def word_diff_html(old: str, new: str) -> str:
         if op == "equal":
             out.append(html.escape(" ".join(a[i1:i2])))
         if op in ("delete", "replace"):
-            out.append('<del style="background:#fde2e2;color:#a11;text-decoration:line-through">'
-                       + html.escape(" ".join(a[i1:i2])) + "</del>")
+            out.append(f'<del style="{DEL_STYLE}">' + html.escape(" ".join(a[i1:i2])) + "</del>")
         if op in ("insert", "replace"):
-            out.append('<ins style="background:#dcf5e3;color:#0a6b2c;text-decoration:none;font-weight:600">'
-                       + html.escape(" ".join(b[j1:j2])) + "</ins>")
+            out.append(f'<ins style="{INS_STYLE}">' + html.escape(" ".join(b[j1:j2])) + "</ins>")
     return " ".join(out)
 
 
