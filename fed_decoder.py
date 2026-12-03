@@ -78,7 +78,8 @@ def fetch_statement(day: str):
         if r.status_code == 404:
             return [], "not_yet"
         r.raise_for_status()
-        paras = extract_statement(r.text)
+        # The Fed's pages are UTF-8; decoding them as Latin-1 turns "–" into "â€“"
+        paras = extract_statement(r.content.decode("utf-8", errors="replace"))
         return (paras, None) if paras else ([], "unreadable")
     except Exception as e:
         return [], f"error: {type(e).__name__}"
