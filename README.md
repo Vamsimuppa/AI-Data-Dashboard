@@ -12,7 +12,7 @@ Business data arrives in many formats: spreadsheets from finance, tables inside 
 
 ## Features
 
-The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **Markets** and **News**.
+The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **Markets**, **News** and **Profile**.
 
 ### Home
 - **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
@@ -67,6 +67,11 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 - **Fed Decoder:** each Fed statement compared with the one before it, word by word (removed words in red, added words in green), with the decision, the vote, and a plain-English explanation
 - **Key dates:** US jobs, inflation, GDP and Fed dates, plus Bank of England, ECB and RBI decisions, each linked to its official source
 
+### Profile
+- An **animated profile page** (moving color background, typing job titles, numbers that count up, a timeline that draws itself) built from `profile.json`
+- **Download my resume** button for visitors when `resume.pdf` is in the repo
+- **Owner-only editor** (password in Secrets): upload a resume (PDF, Word or text) and AI rewrites the whole profile from it, quick edits for links, status and photo, delete the resume, then **Save** straight to GitHub (with `GITHUB_TOKEN`) or download the files to upload
+
 **Free data sources:** Yahoo Finance (prices), FRED from the St. Louis Fed (backup prices), federalreserve.gov (statements and news), GDELT (news search for past days), and public news feeds from CNBC, MarketWatch, Yahoo Finance, BBC, The Economic Times, Livemint and the South China Morning Post.
 
 **Every feature works without an API key.** With an Anthropic API key, the briefing, chat, report and summaries are written by AI; without one, built-in logic produces them.
@@ -100,6 +105,7 @@ Python · Streamlit · Groq (open-source LLMs) · pandas · NumPy · SciPy · Pl
 2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and choose this repository and `app.py`. The `packages.txt` file installs OCR on the server automatically.
 3. (Optional, free) For the Home chatbot, create a free key at [console.groq.com](https://console.groq.com/keys) and add `GROQ_API_KEY = "your-key"` in the app's **Settings → Secrets**.
 4. (Optional, paid) Add `ANTHROPIC_API_KEY = "your-key"` in **Settings → Secrets** too. Every visitor's AI features then use your key and your credits.
+5. (Optional) To edit your profile on the site, add `PROFILE_PASSWORD = "a-password-only-you-know"`. To save edits straight to GitHub, also add `GITHUB_TOKEN = "..."`: a fine-grained token for this repository only, with **Contents: Read and write** permission.
 
 ## Project structure
 
@@ -115,6 +121,8 @@ ai-market-dashboard/
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files
 ├── home_page.py      # the Home page
+├── profile_page.py   # the animated Profile page and its owner-only editor
+├── profile.json      # everything shown on the Profile page
 ├── market_chat.py    # the "Ask Different" chatbot (free Groq AI + built-in answers)
 ├── markets_news.py   # the Markets and News pages
 ├── market_data.py    # free market prices, time machine, biggest moves

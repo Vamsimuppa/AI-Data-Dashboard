@@ -33,6 +33,7 @@ from data_loader import SUPPORTED, load_tables, prepare_table
 from markets_news import page_markets, page_news
 import home_page
 from home_page import page_home
+from profile_page import page_profile
 from ocr import ocr_available
 from report import (DEFAULT_STYLE, FONTS, draft_report, make_chart_images, to_docx,
                     to_pdf, to_preview_html)
@@ -882,6 +883,7 @@ PAGES = {
                          url_path="dashboard"),
     "markets": st.Page(page_markets, title="Markets", icon=":material/show_chart:", url_path="markets"),
     "news": st.Page(page_news, title="News", icon=":material/newspaper:", url_path="news"),
+    "profile": st.Page(page_profile, title="Profile", icon=":material/person:", url_path="profile"),
 }
 home_page.MARKETS_PAGE = PAGES["markets"]
 home_page.PAGES = PAGES
