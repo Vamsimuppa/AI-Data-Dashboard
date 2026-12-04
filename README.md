@@ -17,6 +17,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 ### Home
 - **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
 - **Today in one sentence:** a headline summing up the world's markets, written from the day's numbers
+- **Ask Different chatbot:** ask about any market, the Fed, key dates or the news. It answers only from the site's live data, adds buttons that open the right chart or page, and never gives buy or sell advice. It runs on a **free open-source AI model through Groq**, falls back to built-in answers when no key is set or the free limit is reached, and allows 10 questions per visit
 - **Living globe:** turns to face the markets open right now, with each market glowing green or red and a shadow where it's night
 - **Market weather report:** each city's market as weather, from sunny to stormy, plus a "fear temperature"
 - **Countdown** to the next big moment (Fed, inflation, jobs, central bank decisions), ticking live
@@ -72,7 +73,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 
 ## Tech stack
 
-Python · Streamlit · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
+Python · Streamlit · Groq (open-source LLMs) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
 
 ## Run it on your computer
 
@@ -97,7 +98,8 @@ Python · Streamlit · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfpl
 
 1. Upload this project to a GitHub repository.
 2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and choose this repository and `app.py`. The `packages.txt` file installs OCR on the server automatically.
-3. (Optional) In the app's **Settings → Secrets**, add `ANTHROPIC_API_KEY = "your-key"`. Every visitor's AI features then use your key and your credits.
+3. (Optional, free) For the Home chatbot, create a free key at [console.groq.com](https://console.groq.com/keys) and add `GROQ_API_KEY = "your-key"` in the app's **Settings → Secrets**.
+4. (Optional, paid) Add `ANTHROPIC_API_KEY = "your-key"` in **Settings → Secrets** too. Every visitor's AI features then use your key and your credits.
 
 ## Project structure
 
@@ -113,6 +115,7 @@ ai-market-dashboard/
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files
 ├── home_page.py      # the Home page
+├── market_chat.py    # the "Ask Different" chatbot (free Groq AI + built-in answers)
 ├── markets_news.py   # the Markets and News pages
 ├── market_data.py    # free market prices, time machine, biggest moves
 ├── news_feeds.py     # news feeds, importance ranking, key dates

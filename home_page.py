@@ -43,6 +43,7 @@ WEATHER_CITIES = [("Tokyo", "^N225"), ("Shanghai", "000001.SS"), ("Hong Kong", "
                   ("New York", "^GSPC")]
 NAME = {t: n for _, n, t, _, _ in INDEXES}
 MARKETS_PAGE = None  # set by app.py so the Time machine button can open the Markets page
+PAGES = {}  # all pages, set by app.py, so the chat's buttons can open them
 TZ = {t: (tz, hours) for _, _, t, tz, hours in INDEXES}
 
 
@@ -382,6 +383,9 @@ def page_home():
     if not prices:
         st.warning("Market prices couldn't be loaded right now. Please refresh in a few minutes.")
         return
+
+    from market_chat import chat_box
+    chat_box(prices, PAGES)
 
     left, right = st.columns([3, 2], vertical_alignment="center")
     with left:

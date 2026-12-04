@@ -884,4 +884,5 @@ PAGES = {
     "news": st.Page(page_news, title="News", icon=":material/newspaper:", url_path="news"),
 }
 home_page.MARKETS_PAGE = PAGES["markets"]
+home_page.PAGES = PAGES
 st.navigation(list(PAGES.values()), position="top").run()
