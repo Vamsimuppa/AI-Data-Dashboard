@@ -437,12 +437,13 @@ def page_news():
     st.title("News")
     st.caption("The market news that matters, collected automatically from free sources, plus "
                "everything about the US Federal Reserve.")
-    view = st.segmented_control("View", ["Top news", "Fed watch", "Fed Decoder", "Key dates"],
+    view = st.segmented_control("View", ["Top news", "Sector news", "Fed watch", "Fed Decoder", "Key dates"],
                                 default=None if "news_view" in st.session_state else "Top news", key="news_view", label_visibility="collapsed")
     view = view or "Top news"
     st.divider()
-    {"Top news": top_news, "Fed watch": fed_watch, "Fed Decoder": fed_decoder_view,
-     "Key dates": key_dates}[view]()
+    from sector_news import sector_news_view
+    {"Top news": top_news, "Sector news": sector_news_view, "Fed watch": fed_watch,
+     "Fed Decoder": fed_decoder_view, "Key dates": key_dates}[view]()
 
 
 def top_news():

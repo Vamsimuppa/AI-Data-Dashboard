@@ -17,7 +17,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 ### Home
 - **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
 - **Today in one sentence:** a headline summing up the world's markets, written from the day's numbers
-- **Ask Different chatbot:** ask about any market, the Fed, key dates or the news. It answers only from the site's live data, adds buttons that open the right chart or page, and never gives buy or sell advice. It runs on a **free open-source AI model through Groq**, falls back to built-in answers when no key is set or the free limit is reached, and allows 10 questions per visit
+- **Ask Different chatbot:** ask about any market, the Fed, key dates or the news. It answers only from the site's live data, adds buttons that open the right chart or page, and never gives buy or sell advice. It runs on **free open-source AI models through Groq** (OpenAI gpt-oss-120b, then Llama 3.3 70B, Qwen and gpt-oss-20b if one is busy), knows the latest sector and company news, falls back to built-in answers when no key is set or the free limit is reached, and allows 10 questions per visit
 - **Living globe:** turns to face the markets open right now, with each market glowing green or red and a shadow where it's night
 - **Market weather report:** each city's market as weather, from sunny to stormy, plus a "fear temperature"
 - **Countdown** to the next big moment (Fed, inflation, jobs, central bank decisions), ticking live
@@ -71,6 +71,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 
 ### News
 - **Top news** from free news feeds, tagged by region (US, UK & Europe, India, China & Asia) and ranked by importance (central banks, inflation, jobs, GDP, tariffs, wars, oil, big market moves, big-company earnings)
+- **Sector news:** the important company and industry news for the **USA and India** in 9 sectors (Tech & IT, Banking & Finance, Pharma & Healthcare, Consumer & Retail, Energy & Oil, Auto & EV, Industrials & Infra, Telecom & Media, Metals & Real estate). Each sector has a **sector mood** number (the day's move of Nifty IT, Bank Nifty, the US sector funds and so on), a 2–3 line **AI brief**, ranked headlines with **company tags** (stock tips and "stocks to watch" lists are filtered out), and a **My companies** feed for up to 10 companies you follow
 - **Fed watch:** the current Fed rate (read from the latest statement), a countdown to the next meeting, the full meeting calendar, and the Fed's latest releases and speeches
 - **Fed Decoder:** each Fed statement compared with the one before it, word by word (removed words in red, added words in green), with the decision, the vote, and a plain-English explanation
 - **Key dates:** US jobs, inflation, GDP and Fed dates, plus Bank of England, ECB and RBI decisions, each linked to its official source
@@ -86,7 +87,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 
 ## Tech stack
 
-Python · SQL (DuckDB) · Streamlit · Groq (open-source LLMs) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
+Python · SQL (DuckDB) · Streamlit · Groq (open-source LLMs: gpt-oss, Llama, Qwen) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
 
 ## Run it on your computer
 
@@ -137,6 +138,7 @@ ai-market-dashboard/
 ├── markets_news.py   # the Markets and News pages
 ├── market_data.py    # free market prices, time machine, biggest moves
 ├── news_feeds.py     # news feeds, importance ranking, key dates
+├── sector_news.py    # sector news for the USA and India, sector mood, company tags
 ├── fed_decoder.py    # reads and compares Fed statements
 ├── ai_helper.py      # all AI calls in one place
 ├── dashboard.py      # command-line commodity report
