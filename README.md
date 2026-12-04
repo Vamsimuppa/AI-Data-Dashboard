@@ -47,6 +47,9 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 - **Ask in plain English:** AI writes the SQL, runs it, fixes it once if it fails, and explains each part for beginners
 - **10 example queries** on a sample shop database (orders, customers, products) covering joins, GROUP BY and HAVING, CTEs, CASE WHEN, and window functions (LAG, ROW_NUMBER, running totals)
 - **Explain any query** line by line, results as a table or an automatic chart, CSV download, and query history
+- **Data quality checker:** about a dozen SQL checks on any table (missing values, duplicate rows and IDs, impossible negative numbers, unusual values, future or placeholder dates, inconsistent spellings, email format, freshness), a **score out of 100**, the problem rows, how to fix each issue, and the SQL behind every check (open it in the editor with one click)
+- **Reconciliation:** compare a source table with a target (for example orders vs the finance ledger): records missing on either side, values that don't match within a tolerance, and totals
+- **Practice tables with planted problems** (`orders_export`, `finance_ledger`), an **Excel report**, and a stakeholder summary with an **AI-drafted email**
 - **Safe by design:** read-only queries in a fresh in-memory database with file and internet access turned off, a 10-second time limit and a 5,000-row cap
 
 ### Survey analyzer
@@ -128,6 +131,7 @@ ai-market-dashboard/
 ├── report.py         # report writer, styling, Word and PDF export
 ├── analysis.py       # forecast, unusual numbers, comparing many files
 ├── sql_lab.py        # SQL Lab: DuckDB, plain English to SQL, example queries
+├── dq_checker.py     # SQL Lab's data quality checker and reconciliation
 ├── sql_lab_demo.mp4  # the SQL Lab demo video
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files

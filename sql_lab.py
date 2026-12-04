@@ -81,8 +81,49 @@ def sample_database() -> dict[str, pd.DataFrame]:
     return {"orders": orders, "customers": customers, "products": products}
 
 
+@st.cache_data(show_spinner=False)
+def practice_tables() -> dict[str, pd.DataFrame]:
+    """Two tables with planted problems, for the data quality checker:
+    orders_export (an export of the orders, with mistakes) and finance_ledger (what finance booked)."""
+    db = sample_database()
+    o = db["orders"].merge(db["customers"][["customer_id", "region"]], on="customer_id", how="left")
+    o["revenue"] = (o["quantity"] * o["unit_price"] * (1 - o["discount"])).round(2)
+    o = o[["order_id", "order_date", "customer_id", "region", "product_id", "quantity", "unit_price", "discount",
+           "revenue", "status"]].copy()
+    clean = o.copy()
+    rng = np.random.default_rng(3)
+    idx = lambda k: rng.choice(o.index, k, replace=False)
+    o.loc[idx(9), "customer_id"] = np.nan                         # missing customer IDs
+    o.loc[idx(6), "region"] = None                                # missing regions
+    bad = idx(5); o.loc[bad, "quantity"] = -o.loc[bad, "quantity"]  # negative quantities
+    o.loc[bad, "revenue"] = -o.loc[bad, "revenue"]
+    o.loc[idx(3), "order_date"] = pd.Timestamp("2027-03-15")      # dates in the future (year typo)
+    o.loc[idx(2), "unit_price"] = 9999.0                          # an extra digit or two
+    v = idx(24)
+    o.loc[v[:8], "region"] = "north east"                         # inconsistent spellings
+    o.loc[v[8:16], "region"] = "West "
+    o.loc[v[16:], "region"] = "MIDWEST"
+    o = pd.concat([o, o.sample(12, random_state=5)], ignore_index=True)   # the same rows loaded twice
+    dup = o.sample(4, random_state=8).copy(); dup["quantity"] += 1         # a reused order ID
+    o = pd.concat([o, dup], ignore_index=True).sort_values("order_date", kind="stable").reset_index(drop=True)
+    o["customer_id"] = o["customer_id"].astype("Int64")
+
+    led = clean[["order_id", "order_date", "revenue"]].copy()
+    led = led.rename(columns={"order_date": "booked_date"})
+    led = led.drop(led.sample(7, random_state=2).index)            # never reached finance
+    r = led.sample(6, random_state=4).index
+    led.loc[r[:3], "revenue"] = (led.loc[r[:3], "revenue"] + 0.5).round(2)   # small differences
+    led.loc[r[3:], "revenue"] = (led.loc[r[3:], "revenue"] * 1.1).round(2)   # bigger differences
+    extra = pd.DataFrame({"order_id": [99001, 99002, 99003], "booked_date": pd.to_datetime(["2026-11-03"] * 3),
+                          "revenue": [150.0, 89.0, 45.5]})         # booked, but no such order
+    led = pd.concat([led, extra], ignore_index=True).reset_index(drop=True)
+    return {"orders_export": o, "finance_ledger": led}
+
+
 SAMPLE_NOTE = ("**Sample shop database** (made-up data): `orders` (one row per order, Jan 2025 – Nov 2026), "
-               "`customers` and `products`. Revenue of an order = `quantity * unit_price * (1 - discount)`.")
+               "`customers` and `products`. Revenue of an order = `quantity * unit_price * (1 - discount)`. "
+               "Plus two practice tables for the data quality checker: `orders_export` (an export with planted "
+               "mistakes) and `finance_ledger` (what finance booked).")
 
 EXAMPLES = [
     ("1 · Filter and sort: the 10 biggest orders", "SELECT, WHERE, ORDER BY, LIMIT",
@@ -493,7 +534,8 @@ def page_sql_lab():
 
     # ---- data
     with st.expander("📂 Data: the tables you can query", expanded=False):
-        use_sample = st.checkbox("Include the sample shop database (orders, customers, products)", value=True,
+        use_sample = st.checkbox("Include the sample shop database (orders, customers, products, and two practice "
+                                 "tables with planted data problems)", value=True,
                                  key="sql_use_sample")
         ups = st.file_uploader("Add your own files: each table becomes a SQL table",
                                type=[e.lstrip(".") for e in SUPPORTED], accept_multiple_files=True, key="sql_files")
@@ -501,6 +543,7 @@ def page_sql_lab():
     renamed: dict[str, dict] = {}
     if use_sample:
         tables.update(sample_database())
+        tables.update(practice_tables())
     used = set(tables)
     for up in ups or []:
         try:
@@ -515,6 +558,13 @@ def page_sql_lab():
         return
 
     con = connect(tables)
+    tool = st.segmented_control(
+        "Tool", ["🧮 Query & AI", "✅ Data quality checker"], key="sql_tool", label_visibility="collapsed",
+        default=None if "sql_tool" in st.session_state else "🧮 Query & AI") or "🧮 Query & AI"
+    if tool == "✅ Data quality checker":
+        from dq_checker import dq_view
+        dq_view(tables, con)
+        return
 
     with st.expander(f"🗂️ {len(tables)} table(s): click to see columns", expanded=False):
         if use_sample:
