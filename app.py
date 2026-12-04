@@ -34,6 +34,7 @@ from markets_news import page_markets, page_news
 import home_page
 from home_page import page_home
 from profile_page import page_profile
+from sql_lab import page_sql_lab
 from ocr import ocr_available
 from report import (DEFAULT_STYLE, FONTS, draft_report, make_chart_images, to_docx,
                     to_pdf, to_preview_html)
@@ -881,6 +882,7 @@ PAGES = {
     "home": st.Page(page_home, title="Home", icon=":material/home:", default=True),
     "dashboard": st.Page(page_dashboard, title="AI Data Dashboard", icon=":material/insights:",
                          url_path="dashboard"),
+    "sql": st.Page(page_sql_lab, title="SQL Lab", icon=":material/database:", url_path="sql-lab"),
     "markets": st.Page(page_markets, title="Markets", icon=":material/show_chart:", url_path="markets"),
     "news": st.Page(page_news, title="News", icon=":material/newspaper:", url_path="news"),
     "profile": st.Page(page_profile, title="Profile", icon=":material/person:", url_path="profile"),

@@ -12,7 +12,7 @@ Business data arrives in many formats: spreadsheets from finance, tables inside 
 
 ## Features
 
-The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **Markets**, **News** and **Profile**.
+The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, Compare files, Survey analyzer, and Convert & merge), **SQL Lab**, **Markets**, **News** and **Profile**.
 
 ### Home
 - **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
@@ -40,6 +40,14 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 - Total per period, change vs the period before, and a trend chart
 - Item by item across every period, with filters for growing, shrinking, new and dropped items
 - A plain-English summary of what changed, and an Excel download
+
+### SQL Lab
+- **Its own page** in the top menu, with a 2½-minute demo video (voice and captions) at the top
+- **Query your files with SQL:** every uploaded file (Excel, CSV, Word, PDF, JSON…) becomes a SQL table, powered by **DuckDB**
+- **Ask in plain English:** AI writes the SQL, runs it, fixes it once if it fails, and explains each part for beginners
+- **10 example queries** on a sample shop database (orders, customers, products) covering joins, GROUP BY and HAVING, CTEs, CASE WHEN, and window functions (LAG, ROW_NUMBER, running totals)
+- **Explain any query** line by line, results as a table or an automatic chart, CSV download, and query history
+- **Safe by design:** read-only queries in a fresh in-memory database with file and internet access turned off, a 10-second time limit and a 5,000-row cap
 
 ### Survey analyzer
 - Detects rating questions automatically (1–5, 1–7, "Strongly disagree … Strongly agree", "Never … Always" and more)
@@ -78,7 +86,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 
 ## Tech stack
 
-Python · Streamlit · Groq (open-source LLMs) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
+Python · SQL (DuckDB) · Streamlit · Groq (open-source LLMs) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
 
 ## Run it on your computer
 
@@ -118,6 +126,8 @@ ai-market-dashboard/
 ├── ask_data.py       # "Ask your data" chat
 ├── report.py         # report writer, styling, Word and PDF export
 ├── analysis.py       # forecast, unusual numbers, comparing many files
+├── sql_lab.py        # SQL Lab: DuckDB, plain English to SQL, example queries
+├── sql_lab_demo.mp4  # the SQL Lab demo video
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files
 ├── home_page.py      # the Home page

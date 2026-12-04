@@ -18,3 +18,4 @@ Pillow>=10.0
 feedparser>=6.0
 beautifulsoup4>=4.12
 requests>=2.31
+duckdb>=1.1
