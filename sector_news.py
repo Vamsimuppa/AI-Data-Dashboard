@@ -78,7 +78,7 @@ SECTORS = {
     "telecom": ("📡", "Telecom & Media", {
         "US": ("XLC", "US communication fund (XLC)", ["streaming", "telecom"],
                ["Verizon", "AT&T", "T-Mobile", "Netflix", "Disney", "Comcast", "Warner Bros"]),
-        "IN": ("^CNXMEDIA", "Nifty Media", ["telecom tariff", "TRAI"],
+        "IN": ("BHARTIARTL.NS", "Bharti Airtel (largest telecom stock)", ["telecom tariff", "TRAI"],
                ["Bharti Airtel|Airtel", "Jio|Reliance Jio", "Vodafone Idea", "Indus Towers", "Zee Entertainment|Zee",
                 "Sun TV", "PVR Inox"])}),
     "metals": ("⛏️", "Metals & Real estate", {
@@ -98,6 +98,16 @@ BIG_EVENTS = (r"\bresults?\b|earnings|\bprofit|\bloss\b|merger|acqui|takeover|bu
               r"\d[\d,]* ?crore (deal|order)|\bceo\b|\bcfo\b|steps down|resign|fda approv|usfda|layoffs?|job cuts|"
               r"bankrupt|default|sebi (order|bans?|penal)|rbi (penal|bans?|action|curbs)|\bsec (charges|probe|sues)|"
               r"antitrust|recall|\bipo\b")
+# buy/sell calls and opinion pieces: never "important"
+OPINION = (r"says buy|buy the (stock|dip)|\bbuy\b.{0,30}\bnow\b|\b(top|best) picks?\b|undervalued|overvalued|"
+           r"gone too far|times .{0,20}earnings|price target|\bshould (you|investors)\b|is it time to|"
+           r"reasons? to (buy|sell|own)|\bbull(ish)? case|\bbear(ish)? case|stock forecast|could (double|soar|crash)|"
+           r"\b(upside|downside) of \d|\bmy (top|favorite)\b|dividend stocks? (to|for)|\bvs\.? .{0,30}: which\b|"
+           r"share price (today|live|target|trades)|near 52-week (low|high)|\bhits? 52-week|\bzooms\b|\bskyrockets\b")
+OPINION_SOURCES = ("seeking alpha", "motley fool", "fool.com", "zacks", "investorplace", "simply wall st",
+                   "marketbeat", "gurufocus", "tipranks", "equitypandit", "kotak neo", "stocktwits", "linkedin",
+                   "fxempire", "the globe and mail motley", "24/7 wall st", "insidermonkey", "insider monkey",
+                   "benzinga ratings", "trade brains", "stock market news today")
 NOISE = (r"stocks? to (buy|watch|sell)|shares to (buy|watch)|target price|multibagger|should you buy|top picks|"
          r"stock tips|technical (view|picks|analysis)|penny stock|buy or sell|prediction|stocks in focus|"
          r"\blive( updates| blog)?\b|sensex today|nifty today|quiz|horoscope|\bbuzzing stocks\b|stock market today")
@@ -173,16 +183,23 @@ def _rank(items: list[dict], pool, country: str) -> list[dict]:
         t = it["title"]
         if re.search(NOISE, t, re.I):
             continue
+        opinion = bool(re.search(OPINION, t, re.I)) or any(o in it["source"].lower() for o in OPINION_SOURCES)
         if it["when"] and now - it["when"] > timedelta(hours=72):
             continue
         comps = tag_companies(t, pool)
         events = len(set(m.group(0).lower() for m in re.finditer(EVENTS, t, re.I)))
         level0, base = importance(t)
         score = 2 * min(events, 2) + (2 if comps else 0) + (3 if level0 == "Very important" else 1 if level0 == "Important" else 0)
-        big = bool(re.search(BIG_EVENTS, t, re.I)) or level0 == "Very important"
-        level = ("Very important" if big and comps else
-                 "Important" if (events and comps) or big or (level0 == "Important" and events) else "Other")
-        score += 3 if big else 0
+        big = bool(re.search(BIG_EVENTS, t, re.I))
+        if opinion:
+            level = "Other"            # buy calls and opinion pieces only show under "smaller stories"
+        elif big and comps:
+            level = "Very important"   # a named company + a big event (results, deal, CEO change, FDA, layoffs...)
+        elif (events and comps) or (level0 == "Very important" and (big or events)):
+            level = "Important"        # a named company + a real event, or major policy news (RBI, Fed, FDA...)
+        else:
+            level = "Other"
+        score += (3 if big else 0) - (6 if opinion else 0)
         ranked.append({**it, "companies": comps, "score": score, "level": level, "country": country})
     ranked.sort(key=lambda x: (x["score"], x["when"] or datetime(1970, 1, 1, tzinfo=timezone.utc)), reverse=True)
     unique = []
@@ -464,8 +481,11 @@ def sector_news_view():
         chosen = st.pills("Companies in the news (click one to filter)", opts, key=f"sn_comp_{view}",
                           format_func=lambda c: f"{c} ({counts[c]})")
     shown = [it for it in items if not chosen or chosen in it["companies"]]
-    for it in shown[:30]:
+    limit = 60 if show_all else 25
+    for it in shown[:limit]:
         _story(it)
+    if len(shown) > limit:
+        st.caption(f"Showing the top {limit} of {len(shown)} stories.")
     if failed:
         st.caption("Some sources didn't answer: " + ", ".join(failed[:4]) + ("…" if len(failed) > 4 else ""))
     st.caption("News is for information only, not investment advice.")
