@@ -292,7 +292,9 @@ def stakeholder_email(summary: str) -> tuple[str | None, str]:
               "language (what they could affect, for example reports or totals), what the analyst will do next, "
               "and what the analyst needs from the data owner. Under 170 words. Don't invent numbers; use only "
               f"these facts:\n\n{summary}")
-    return ask_any(prompt, "You are a careful senior business analyst who writes clear, friendly emails.", 500)
+    text, who = ask_any(prompt + "\nWrite plain text only: no ** or other markdown.",
+                        "You are a careful senior business analyst who writes clear, friendly emails.", 500)
+    return (re.sub(r"\*\*|__|^#+\s*", "", text, flags=re.M) if text else text), who
 
 
 # ------------------------------------------------------------------ page

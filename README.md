@@ -17,7 +17,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 ### Home
 - **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
 - **Today in one sentence:** a headline summing up the world's markets, written from the day's numbers
-- **Ask Different chatbot:** ask about any market, the Fed, key dates or the news. It answers only from the site's live data, adds buttons that open the right chart or page, and never gives buy or sell advice. It runs on **free open-source AI models through Groq** (OpenAI gpt-oss-120b, then Llama 3.3 70B, Qwen and gpt-oss-20b if one is busy), knows the latest sector and company news, falls back to built-in answers when no key is set or the free limit is reached, and allows 10 questions per visit
+- **Ask Different chatbot:** ask about any market, the Fed, key dates or the news. It answers only from the site's live data, adds buttons that open the right chart or page, and never gives buy or sell advice. It runs on **free open-source AI models through Groq** (OpenAI gpt-oss-120b, then Llama 3.3 70B, Qwen and gpt-oss-20b if one is busy), knows the latest sector and company news, falls back to built-in answers when no key is set or the free limit is reached, and allows 10 questions per visit. Ask it to *make slides on* any topic and it opens the Slide Maker with your topic ready
 - **Living globe:** turns to face the markets open right now, with each market glowing green or red and a shadow where it's night
 - **Market weather report:** each city's market as weather, from sunny to stormy, plus a "fear temperature"
 - **Countdown** to the next big moment (Fed, inflation, jobs, central bank decisions), ticking live
@@ -50,7 +50,14 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 - **Data quality checker:** about a dozen SQL checks on any table (missing values, duplicate rows and IDs, impossible negative numbers, unusual values, future or placeholder dates, inconsistent spellings, email format, freshness), a **score out of 100**, the problem rows, how to fix each issue, and the SQL behind every check (open it in the editor with one click)
 - **Reconciliation:** compare a source table with a target (for example orders vs the finance ledger): records missing on either side, values that don't match within a tolerance, and totals
 - **Practice tables with planted problems** (`orders_export`, `finance_ledger`), an **Excel report**, and a stakeholder summary with an **AI-drafted email**
+- **Tableau & Power BI pack:** turns data into a **star schema** with SQL (fact_sales + dim_date, dim_customer, dim_product), shows the model diagram and the SQL behind each table, and downloads a ZIP with an Excel workbook, CSVs, **Tableau calculated fields**, **Power BI DAX measures** (MoM %, YoY %, YTD, rank…), a data dictionary and a step-by-step Tableau Public guide, plus a preview of the finished dashboard
 - **Safe by design:** read-only queries in a fresh in-memory database with file and internet access turned off, a 10-second time limit and a 5,000-row cap
+
+### Slides & Tableau
+- **Slide Maker:** type a topic, pick the audience, the number of slides and a look, and a free open-source AI model writes the slides and speaker notes. Download a real PowerPoint file (.pptx) that opens in PowerPoint, Keynote and Google Slides
+- **Real numbers only:** add a CSV or Excel file and it works out the facts itself (total, biggest group, monthly trend, best month) and adds native, editable PowerPoint charts with "action titles" such as *Electronics leads revenue with 29% of the total*. The AI is told not to invent statistics
+- **Edit before you download:** change any slide's words in a simple text format, with a live preview of every slide
+- **My Tableau dashboard:** the Shop Performance Dashboard from Tableau Public, live and clickable on the page. Set the link as `tableau_url` in profile.json or `TABLEAU_URL` in Secrets
 
 ### Survey analyzer
 - Detects rating questions automatically (1–5, 1–7, "Strongly disagree … Strongly agree", "Never … Always" and more)
@@ -90,7 +97,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 
 ## Tech stack
 
-Python · SQL (DuckDB) · Streamlit · Groq (open-source LLMs: gpt-oss, Llama, Qwen) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
+Python · SQL (DuckDB) · Tableau / Power BI (star schema, DAX) · Streamlit · python-pptx · Groq (open-source LLMs: gpt-oss, Llama, Qwen) · pandas · NumPy · SciPy · Plotly · Matplotlib · pdfplumber · python-docx · openpyxl · ReportLab · Tesseract OCR · yfinance · Anthropic Claude API
 
 ## Run it on your computer
 
@@ -132,6 +139,8 @@ ai-market-dashboard/
 ├── analysis.py       # forecast, unusual numbers, comparing many files
 ├── sql_lab.py        # SQL Lab: DuckDB, plain English to SQL, example queries
 ├── dq_checker.py     # SQL Lab's data quality checker and reconciliation
+├── bi_pack.py        # SQL Lab's Tableau & Power BI pack (star schema, calculations, guide)
+├── ppt_maker.py      # Slides page: AI Slide Maker (.pptx) and the live Tableau dashboard
 ├── sql_lab_demo.mp4  # the SQL Lab demo video
 ├── survey.py         # survey analysis and statistics
 ├── converter.py      # converting and merging files

@@ -57,7 +57,7 @@ ALIASES = {
 }
 
 SUGGESTIONS = ["How are markets today?", "Next Fed meeting?", "Big news for Indian banks?",
-               "What's happening in tech?"]
+               "Make slides on AI in banking"]
 
 
 def _secret(name: str) -> str | None:
@@ -149,16 +149,16 @@ DATA:
 
 
 # ------------------------------------------------------------------ the AI
-def ask_groq(messages: list[dict], key: str) -> tuple[str | None, str | None]:
+def ask_groq(messages: list[dict], key: str, max_tokens: int = 900) -> tuple[str | None, str | None]:
     """Returns (answer, error). error 'busy' means the free limit was reached for now."""
     models = [_secret("GROQ_MODEL")] + GROQ_MODELS if _secret("GROQ_MODEL") else GROQ_MODELS
     last = None
     for model in models:
-        body = {"model": model, "messages": messages, "temperature": 0.3, "max_tokens": 900}
+        body = {"model": model, "messages": messages, "temperature": 0.3, "max_tokens": max_tokens}
         if model.startswith("openai/gpt-oss"):
             body["reasoning_effort"] = "low"
         try:
-            r = requests.post(GROQ_URL, json=body, timeout=30,
+            r = requests.post(GROQ_URL, json=body, timeout=45,
                               headers={"Authorization": f"Bearer {key}"})
             if r.status_code == 429:      # this model's free limit is used up: try the next model
                 last = "busy"
@@ -185,7 +185,8 @@ def ask_any(prompt: str, system: str, max_tokens: int = 600) -> tuple[str | None
     """One question to the free open-source models (Groq), then Claude. Returns (text, who) or (None, reason)."""
     key = _secret("GROQ_API_KEY")
     if key:
-        text, _ = ask_groq([{"role": "system", "content": system}, {"role": "user", "content": prompt}], key)
+        text, _ = ask_groq([{"role": "system", "content": system}, {"role": "user", "content": prompt}], key,
+                           max(900, max_tokens))
         if text:
             return text, "a free open-source AI model (via Groq)"
     claude = current_api_key()
@@ -286,6 +287,39 @@ def builtin_answer(question: str, prices) -> str:
             "You can ask me about any market (Nifty, S&P 500, FTSE, Nikkei…), the Fed, key dates or the news.")
 
 
+# ------------------------------------------------------------------ "make me a presentation on ..."
+SLIDE_WORDS = r"\b(ppt|pptx|power ?point|presentation|slides?|slide ?deck|deck|keynote)\b"
+
+
+def slide_request(question: str) -> str | None:
+    """None if this isn't a request for slides; otherwise the topic ('' when none was given)."""
+    q = question.strip()
+    if not re.search(SLIDE_WORDS, q, re.I):
+        return None
+    if re.search(r"\b(what|why|how)\b.*\b(is|are|does)\b.*\b(deck|slide)", q, re.I) and \
+            not re.search(r"\b(make|create|build|generate|prepare|draft|give|need|want)\b", q, re.I):
+        return None
+    m = (re.search(r"\b(?:on|about|regarding|covering|explaining|titled|called)\s+(.+)$", q, re.I)
+         or re.search(r"\b(?:for|of)\s+(?!(?:my|our|the|a|an)\s+(?:manager|boss|team|class|client|meeting|interview)s?\b)(.+)$", q, re.I))
+    topic = m.group(1) if m else re.sub(
+        r"\b(can|could|you|please|pls|make|create|build|generate|prepare|draft|give|me|i|need|want|a|an|the|"
+        r"ppt|pptx|power ?point|presentation|slides?|slide ?deck|deck|keynote|on|for)\b", " ", q, flags=re.I)
+    topic = re.sub(r"\b(please|pls|thanks?|thank you)\b", "", topic, flags=re.I)
+    topic = re.sub(r"\s+(?:for|to)\s+(?:my|our|the)\s+\w+\s*$", "", topic, flags=re.I)
+    return re.sub(r"\s+", " ", topic).strip(" .?!,:;\"'")[:200]
+
+
+def slide_reply(topic: str) -> tuple[str, list]:
+    if topic:
+        return (f"Sure! I'll make a slide deck on **{topic}**. Click below: the Slide Maker writes the slides "
+                "and speaker notes and gives you a PowerPoint file. You can pick the audience, the number of "
+                "slides and the look, and add a data file for real charts.",
+                [(f"Make my slides on {topic[:40]}{'…' if len(topic) > 40 else ''} →", "slides", topic)])
+    return ("Happy to! What should the presentation be about? Type something like *make a presentation on "
+            "AI in banking*, or open the Slide Maker and type your topic there.",
+            [("Open the Slide Maker →", "slides", "")])
+
+
 # ------------------------------------------------------------------ buttons under an answer
 def actions_for(question: str, answer: str) -> list[tuple[str, str, str]]:
     """(label, kind, target): chart pages for the markets mentioned, plus the right News view."""
@@ -330,6 +364,12 @@ def do_action(kind: str, target: str, pages: dict):
         st.session_state["news_view"] = "Sector news"
         st.session_state["sn_pick"] = f"{e} {n}"
         st.switch_page(pages["news"])
+    elif kind == "slides":
+        st.session_state["slides_view"] = "🎞️ Slide Maker"
+        if target:
+            st.session_state["ppt_topic"] = target
+            st.session_state["ppt_auto"] = True
+        st.switch_page(pages["slides"])
 
 
 # ------------------------------------------------------------------ the chat box
@@ -338,7 +378,7 @@ def chat_box(prices, pages: dict):
     used = st.session_state.setdefault("chat_used", 0)
     with st.container(border=True):
         top_l, top_r = st.columns([5, 1], vertical_alignment="center")
-        top_l.markdown("**🤖 Ask Different** · ask me anything about today's markets")
+        top_l.markdown("**🤖 Ask Different** · ask about today's markets, or ask me to make slides")
         if msgs and top_r.button("Clear", key="chat_clear", type="tertiary"):
             st.session_state["chat_msgs"] = []
             st.rerun()
@@ -366,18 +406,23 @@ def chat_box(prices, pages: dict):
                                     do_action(kind, target, pages)
 
         left = MAX_QUESTIONS - used
-        typed = st.chat_input("Ask about a market, the Fed, key dates or the news…" if left > 0
+        typed = st.chat_input("Ask about a market, the Fed, the news, or say: make slides on …" if left > 0
                               else "That's all the questions for this visit. Refresh later to ask more.",
                               key="chat_in", disabled=left <= 0)
         question = (typed or picked or "").strip()[:300]
         if question and left > 0:
             msgs.append({"role": "user", "content": question})
-            with st.spinner("Thinking…"):
-                text, source = ai_answer(question, msgs[:-1], prices)
-                if not text:
-                    text = builtin_answer(question, prices)
-            msgs.append({"role": "assistant", "content": text, "source": source,
-                         "actions": actions_for(question, text)})
+            topic = slide_request(question) if "slides" in pages else None
+            if topic is not None:          # a slides request: no AI call needed here
+                text, acts = slide_reply(topic)
+                msgs.append({"role": "assistant", "content": text, "actions": acts})
+            else:
+                with st.spinner("Thinking…"):
+                    text, source = ai_answer(question, msgs[:-1], prices)
+                    if not text:
+                        text = builtin_answer(question, prices)
+                msgs.append({"role": "assistant", "content": text, "source": source,
+                             "actions": actions_for(question, text)})
             st.session_state["chat_used"] = used + 1
             st.rerun()
         if used:

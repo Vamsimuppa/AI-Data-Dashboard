@@ -559,11 +559,16 @@ def page_sql_lab():
 
     con = connect(tables)
     tool = st.segmented_control(
-        "Tool", ["🧮 Query & AI", "✅ Data quality checker"], key="sql_tool", label_visibility="collapsed",
+        "Tool", ["🧮 Query & AI", "✅ Data quality checker", "📦 Tableau & Power BI pack"], key="sql_tool",
+        label_visibility="collapsed",
         default=None if "sql_tool" in st.session_state else "🧮 Query & AI") or "🧮 Query & AI"
     if tool == "✅ Data quality checker":
         from dq_checker import dq_view
         dq_view(tables, con)
+        return
+    if tool == "📦 Tableau & Power BI pack":
+        from bi_pack import bi_view
+        bi_view(tables, con)
         return
 
     with st.expander(f"🗂️ {len(tables)} table(s): click to see columns", expanded=False):
