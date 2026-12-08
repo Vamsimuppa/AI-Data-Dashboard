@@ -1,0 +1,23 @@
+ALEX RIVERA (sample resume)
+Junior Business Analyst · Chicago, IL · alex.rivera@example.com
+
+SUMMARY
+Business analyst with 2 years of experience turning messy operational data into reports and recommendations for retail operations teams.
+
+EXPERIENCE
+Business Analyst Intern → Junior Business Analyst, Northline Retail (2024 – present)
+- Built weekly sales reports in Excel using pivot tables and VLOOKUP for 40 store managers.
+- Wrote SQL queries to pull order and inventory data from the company database.
+- Gathered business requirements from the operations team for a new returns process and wrote user stories in Jira.
+- Created a Tableau dashboard showing store performance, used in the monthly regional meeting.
+- Found duplicate customer records during a data clean-up and worked with IT to fix the source system.
+
+Customer Service Associate, CityMart (2022 – 2024)
+- Handled 60+ customer requests a day and explained store policies clearly.
+- Trained 5 new associates on the point-of-sale system.
+
+EDUCATION
+B.S. Business Administration, minor in Information Systems — Midwest State University, 2024
+
+SKILLS
+Excel (pivot tables, VLOOKUP), SQL, Tableau, Jira, requirements gathering, presentations

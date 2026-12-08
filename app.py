@@ -36,6 +36,7 @@ from home_page import page_home
 from profile_page import page_profile
 from sql_lab import page_sql_lab
 from ppt_maker import page_slides
+from assistant_page import page_assistant
 from ocr import ocr_available
 from report import (DEFAULT_STYLE, FONTS, draft_report, make_chart_images, to_docx,
                     to_pdf, to_preview_html)
@@ -881,6 +882,7 @@ def page_dashboard():
 # ================================================================== navigation
 PAGES = {
     "home": st.Page(page_home, title="Home", icon=":material/home:", default=True),
+    "assistant": st.Page(page_assistant, title="Assistant", icon=":material/auto_awesome:", url_path="assistant"),
     "dashboard": st.Page(page_dashboard, title="AI Data Dashboard", icon=":material/insights:",
                          url_path="dashboard"),
     "sql": st.Page(page_sql_lab, title="SQL Lab", icon=":material/database:", url_path="sql-lab"),

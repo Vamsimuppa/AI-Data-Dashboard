@@ -1,0 +1,11 @@
+Should Companies Use AI to Screen Job Applicants? (sample student essay)
+
+Nowadays AI is everywhere and companies are using it to screen job applicants. In this essay I will talk about if this is a good idea or not. I think it is mostly a good idea but there are some problems.
+
+Firstly, AI is very fast. A recruiter can get hundreds of applications for one job and it takes a long time to read them all. An AI system can read all of them in seconds and pick the best ones. This saves money for the company and the applicants get an answer faster. Also AI does not get tired so it treats the first and the last application the same.
+
+Secondly, some people say that AI is more fair than humans because humans have biases. For example a recruiter might like a candidate because they went to the same university. AI only looks at the skills.
+
+However there are problems. A famous company stopped using an AI tool because it was biased against women, because it learned from old hiring data where most hires were men. So AI can copy the biases of the past. Also candidates might not know why they were rejected, which is not fair. Some people also learn to put lots of keywords in their resume to trick the AI.
+
+In conclusion, AI screening is fast and can be fair, but it can also be biased. Companies should use it but they should also check it. I think the benefits are bigger than the problems so companies should use AI to screen applicants.

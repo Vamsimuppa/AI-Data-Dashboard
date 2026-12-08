@@ -1,0 +1,20 @@
+Data Analyst — Customer Insights (sample job description)
+Location: Hybrid, Chicago
+
+About the role
+We are looking for a Data Analyst to help our customer insights team understand customer churn and improve retention. You will work closely with marketing, finance and product stakeholders.
+
+What you will do
+- Write SQL to build clean datasets from our data warehouse (Snowflake).
+- Build and maintain Power BI dashboards and reports for weekly business reviews.
+- Run A/B testing analysis for marketing campaigns and explain results to non-technical stakeholders.
+- Investigate customer churn drivers and present recommendations.
+- Own data quality checks for key customer churn metrics and KPIs.
+- Automate recurring reporting with Python.
+
+What you bring
+- 2+ years in a data analyst or business analyst role.
+- Strong SQL and Excel skills; experience with Power BI (DAX) or a similar BI tool.
+- Experience with statistics, including regression and A/B testing.
+- Python for data analysis (pandas) is a plus.
+- Excellent communication and stakeholder management skills.

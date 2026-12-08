@@ -1,0 +1,16 @@
+Weekly Ops Sync — transcript (sample)
+
+Priya (Ops Manager): Okay, let's start. Main topic is the late deliveries in the West region. Marcus, what did you find?
+Marcus (Analyst): Late deliveries went from 4% to 9% in the last three weeks. Almost all of it is from the Fresno warehouse since they switched carriers on November 10th.
+Priya: So it's the new carrier, not the order volume?
+Marcus: Volume is flat. It's the carrier. Their average transit time is 1.8 days longer.
+Dana (Logistics Lead): I can talk to the carrier this week. If they can't fix it, we go back to the old one. The old contract has a 30-day notice period, so we'd need to decide by December 15th.
+Priya: Agreed. Decision: we give the new carrier two weeks to get late deliveries under 5%, otherwise we switch back. Dana, please set up the call with them by Friday.
+Dana: Will do.
+Priya: Marcus, can you add a late-delivery tile to the ops dashboard so we can track it daily?
+Marcus: Yes, I'll have it by Wednesday.
+Priya: Also, customer service is getting more complaints. Sam, do we know how many?
+Sam (Customer Service): About 120 complaints last week about late orders, up from 40. I'll send the breakdown by region.
+Priya: Thanks. One thing we didn't settle: do we offer affected customers a discount code? Let's ask finance about the cost first.
+Dana: I'm not sure who owns that conversation with finance.
+Priya: Let's figure that out next week. Okay, that's it, thanks everyone.

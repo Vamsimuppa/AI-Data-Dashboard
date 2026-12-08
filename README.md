@@ -24,6 +24,16 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 - **One year ago today:** what 1,000 invested a year ago in each market is worth now
 - **World market race:** an animated race of this year's performance, week by week
 
+### Assistant (AI agent for students and professionals)
+A full-screen AI agent that picks the right tool for each request, uses several in a row, and shows every step. It runs on free open-source models through Groq.
+- **Three modes:** 🎓 Student (a tutor that helps you learn, not cheat), 💼 Professional (an analyst assistant) and 📈 Markets, each with its own tools and starter cards
+- **Your files:** attach PDF, Word, text, CSV or Excel files. Documents are searched passage by passage and answers cite the page (BM25 search, no paid AI needed); tables go straight into SQL
+- **Voice:** record a question or a whole meeting; Groq's free Whisper model turns it into text
+- **Student tools:** explain at your level (Beginner, Exam prep, Expert), interactive quizzes and flashcards (from any topic or your notes), essay feedback with rubric scores (it never writes the essay), and a day-by-day study plan with spaced review and a calendar file (.ics)
+- **Professional tools:** SQL and charts on your own data, data quality checks, resume vs job description match (the score is computed by the site, not the AI, and rewrites use only real experience), meeting transcript to minutes with owners and due dates (Word + CSV), Excel formula and SQL explanations, and slide decks with real charts
+- **Trust built in:** a live checklist while it works, a "How I got this" drawer (steps, SQL, the passages it read), thumbs up/down, and "Save as Word" on every answer
+- Starter cards load sample files (lecture notes, an essay, a resume, a job ad, a meeting transcript) so anyone can try it in one click
+
 ### Analyze
 - **Reads almost any file:** CSV, TSV, TXT, Excel (.xlsx, .xls), Word (.docx), PDF, JSON, PNG and JPG
 - **Scanned PDFs and photos** are read automatically with OCR (Tesseract)
@@ -147,7 +157,10 @@ ai-market-dashboard/
 ├── home_page.py      # the Home page
 ├── profile_page.py   # the animated Profile page and its owner-only editor
 ├── profile.json      # everything shown on the Profile page
-├── agent.py          # the AI agent: tool definitions and the tool-calling loop
+├── agent.py          # the AI agent: modes, tool definitions and the tool-calling loop
+├── assistant_page.py # the Assistant page: modes, files, voice, live steps, result cards
+├── assistant_tools.py # file reading, page-cited search, quizzes, essay feedback, study plans,
+│                     #   resume match, meeting notes, voice to text, Word export
 ├── market_chat.py    # the "Ask Different" chatbot (free Groq AI + built-in answers)
 ├── markets_news.py   # the Markets and News pages
 ├── market_data.py    # free market prices, time machine, biggest moves
@@ -156,7 +169,7 @@ ai-market-dashboard/
 ├── fed_decoder.py    # reads and compares Fed statements
 ├── ai_helper.py      # all AI calls in one place
 ├── dashboard.py      # command-line commodity report
-├── sample_files/     # example files to try every feature
+├── sample_files/     # example files to try every feature (assistant/ holds the Assistant's samples)
 ├── requirements.txt  # Python libraries
 ├── packages.txt      # server programs for OCR (Streamlit Cloud)
 └── .env.example      # template for your API key

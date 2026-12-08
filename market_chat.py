@@ -407,6 +407,8 @@ def chat_box(prices, pages: dict):
                                 else:
                                     st.caption(title)
                                 st.dataframe(df, hide_index=True, height=min(35 * len(df) + 38, 300))
+                        for k, fig in enumerate(m.get("charts", [])):
+                            st.plotly_chart(fig, key=f"chat_c{i}_{k}")
                         for k, f in enumerate(m.get("files", [])):
                             st.download_button(f["label"], f["data"], f["name"], mime=f["mime"],
                                                key=f"chat_f{i}_{k}", type="primary")
@@ -443,7 +445,8 @@ def chat_box(prices, pages: dict):
                 msgs.append({"role": "assistant", "content": agent_res["text"],
                              "source": "AI agent · free open-source model via Groq",
                              "steps": agent_res["steps"], "tables": agent_res["tables"],
-                             "files": agent_res["files"], "actions": acts[:4]})
+                             "files": agent_res["files"], "charts": agent_res.get("charts", []),
+                             "actions": acts[:4]})
             elif topic is not None:          # a slides request: no AI call needed here
                 text, acts = slide_reply(topic)
                 msgs.append({"role": "assistant", "content": text, "actions": acts})
@@ -456,6 +459,10 @@ def chat_box(prices, pages: dict):
                              "actions": actions_for(question, text)})
             st.session_state["chat_used"] = used + 1
             st.rerun()
+        if "assistant" in pages:
+            if st.button("✨ Open the full Assistant: files, voice, quizzes, study plans, resume match →",
+                         key="chat_full", type="tertiary"):
+                st.switch_page(pages["assistant"])
         if used:
             st.caption(f"{max(left, 0)} of {MAX_QUESTIONS} questions left for this visit. "
                        "Answers use this site's data only.")
