@@ -116,25 +116,39 @@ def apa(p: dict) -> str:
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
+def _terms(text: str) -> set[str]:
+    stop = {"the", "and", "for", "with", "from", "into", "how", "what", "why", "does", "affect", "effect", "effects",
+            "impact", "study", "studies", "research", "paper", "papers", "recent", "about", "on", "of", "in", "a", "an",
+            "to", "its", "their", "role"}
+    return {w[:6] for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in stop}
+
+
 def find_papers(query: str, k: int = 5, since: int | None = None) -> list[dict]:
+    """Real journal articles, ranked by how well the title matches the topic, how often they're cited, and relevance."""
     flt = "type:journal-article" + (f",from-pub-date:{since}" if since else "")
-    r = requests.get("https://api.crossref.org/works", headers=UA, timeout=15, params={
-        "query.bibliographic": query, "rows": k * 2, "filter": flt, "sort": "relevance",
+    r = requests.get("https://api.crossref.org/works", headers=UA, timeout=20, params={
+        "query.bibliographic": query, "rows": 40, "filter": flt, "sort": "relevance",
         "select": "DOI,title,author,issued,container-title,volume,issue,page,is-referenced-by-count,type"})
     r.raise_for_status()
-    out = []
-    for it in r.json().get("message", {}).get("items", []):
+    want = _terms(query)
+    pool = []
+    for idx, it in enumerate(r.json().get("message", {}).get("items", [])):
         title = _clean((it.get("title") or [""])[0])
-        if not title or not it.get("DOI"):
+        journal = _clean((it.get("container-title") or [""])[0])
+        people = [a for a in it.get("author", []) if a.get("given") and a.get("family")]
+        if not title or not it.get("DOI") or not journal or not people or len(title.split()) < 4:
+            continue                       # skip items with no real authors or journal (often not real papers)
+        overlap = len(want & _terms(title)) / max(1, len(want))
+        if overlap == 0:
             continue
+        cited = it.get("is-referenced-by-count", 0) or 0
         parts = (it.get("issued", {}).get("date-parts") or [[None]])[0]
-        out.append({"title": title, "doi": it["DOI"], "authors": it.get("author", []),
-                    "year": parts[0] if parts and parts[0] else None,
-                    "journal": _clean((it.get("container-title") or [""])[0]),
-                    "volume": it.get("volume", ""), "issue": it.get("issue", ""), "page": it.get("page", ""),
-                    "cited": it.get("is-referenced-by-count", 0)})
-        if len(out) >= k:
-            break
+        score = 3 * overlap + 0.8 * math.log1p(cited) + (40 - idx) / 40
+        pool.append((score, {"title": title, "doi": it["DOI"], "authors": people,
+                             "year": parts[0] if parts and parts[0] else None, "journal": journal,
+                             "volume": it.get("volume", ""), "issue": it.get("issue", ""), "page": it.get("page", ""),
+                             "cited": cited}))
+    out = [p for _, p in sorted(pool, key=lambda x: -x[0])[:k]]
     for p in out:
         p["apa"] = apa(p)
         p["url"] = f"https://doi.org/{p['doi']}"

@@ -365,7 +365,7 @@ def _render(i: int, m: dict):
                 cols[k % len(cols)].download_button(f["label"], f["data"], f["name"], mime=f["mime"],
                                                     key=f"asst_f{i}_{k}", type="primary")
         if m.get("steps"):
-            st.caption("🔧 " + " → ".join(dict.fromkeys(m["steps"])))
+            st.caption("🔧 " + " → ".join(dict.fromkeys(m["steps"])).replace("*", "\\*").replace("_", "\\_"))
         c1, c2, c3, _ = st.columns([1.1, 1.3, 1, 3], vertical_alignment="center")
         if c1.button("🔎 How I got this", key=f"asst_src{i}", type="tertiary"):
             sources_dialog(i)
