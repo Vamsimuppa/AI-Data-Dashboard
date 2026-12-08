@@ -42,8 +42,8 @@ def _starters(mode: str) -> list[tuple[str, str, str, list[str]]]:
              "hypothesis tests, regression and ANOVA, 2 hours a day.", []),
             ("✍️ Feedback on my essay", "Rubric scores and specific fixes (it won't write it for you)",
              "Give me feedback on sample_essay.txt.", ["sample_essay.txt"]),
-            ("🎞️ Slides for class", "A real PowerPoint with speaker notes",
-             "Make 6 slides explaining supply and demand for my class.", []),
+            ("📚 Find real sources", "Published papers with APA citations, no made-up references",
+             "Find 5 recent research papers on how social media affects student learning, with APA citations.", []),
         ],
         "professional": [
             ("📊 Analyse data", "SQL + chart, explained like an analyst",
@@ -55,10 +55,11 @@ def _starters(mode: str) -> list[tuple[str, str, str, list[str]]]:
              "Compare sample_resume.txt with job_data_analyst.txt.", ["sample_resume.txt", "job_data_analyst.txt"]),
             ("🗒️ Meeting → actions", "Decisions, owners, due dates, Word + CSV",
              "Turn meeting_transcript.txt into minutes with action items.", ["meeting_transcript.txt"]),
+            ("🌐 Research a topic", "Web search with sources + exact maths",
+             "What is customer lifetime value? Look it up, then calculate it for an average order of $80, 4 orders "
+             "a year, and 3 years.", []),
             ("🧮 Explain a formula", "Excel or SQL in plain English",
              'Explain this Excel formula step by step: =XLOOKUP(A2, Prices!A:A, Prices!C:C, "Not found")', []),
-            ("🎞️ Data story deck", "Slides with real charts for managers",
-             "Make a 7-slide deck for managers on our sales performance, using the shop data.", []),
         ],
         "markets": [
             ("🌍 Markets today", "Every major market at a glance", "How are world markets doing today?", []),
@@ -162,6 +163,11 @@ def _quiz_card(card, key):
                     st.error(f"Answer: **{q['options'][q['answer']]}**. {q['why']}{where}")
         c1, c2 = st.columns([1, 3], vertical_alignment="center")
         if c1.button("Check my answers" if not done else "Try again", key=f"{key}_btn"):
+            if not done:      # record the score now so "My progress" is up to date on the next run
+                qs = card["questions"]
+                got = sum(st.session_state.get(f"{key}_q{j}") == q["options"][q["answer"]] for j, q in enumerate(qs))
+                st.session_state.setdefault("quiz_progress", {})[key] = {"topic": card["title"], "right": got,
+                                                                         "n": len(qs)}
             if done:
                 for j in range(len(card["questions"])):
                     st.session_state.pop(f"{key}_q{j}", None)
@@ -261,8 +267,26 @@ def _meeting_card(card):
                 st.markdown(f"- {x}")
 
 
+def _papers_card(card, key):
+    with st.container(border=True):
+        st.markdown(f"**📚 Real research papers: {_esc(card['topic'])}**")
+        st.caption("From Crossref, the free database of published research. Open each link to check the paper "
+                   "before you cite it.")
+        for p in card["papers"]:
+            meta = " · ".join(x for x in (str(p["year"] or ""), p["journal"], f"cited {p['cited']}×") if x)
+            st.markdown(f"[{p['title']}]({p['url']})  \n<span style='opacity:.7;font-size:.85rem'>{_esc(meta)}</span>",
+                        unsafe_allow_html=True)
+            st.code(p["apa"].replace("*", ""), language=None, wrap_lines=True)
+        refs = "\n\n".join(p["apa"].replace("*", "") for p in card["papers"])
+        st.download_button("⬇️ All references (APA, .txt)", refs.encode(), "references.txt", mime="text/plain",
+                           key=f"{key}_refs")
+
+
 def _card(card, key):
     t = card["type"]
+    if t == "papers":
+        _papers_card(card, key)
+        return
     if t == "quiz":
         _quiz_card(card, key)
     elif t == "flashcards":
@@ -285,11 +309,19 @@ def _sources_body(i: int):
     for s in m.get("steps", []) or ["No tools needed: answered directly."]:
         st.markdown(f"- {s}")
     for sql in dict.fromkeys(m.get("sql", [])):
-        st.code(sql, language="sql")
-    if m.get("sources"):
+        st.code(sql, language=None if sql.startswith("Calculated:") else "sql")
+    web = [s for s in m.get("sources", []) if s.get("url")]
+    if web:
+        st.markdown("**Web sources it used**")
+        for s in {s["url"]: s for s in web}.values():
+            meta = " · ".join(x for x in (s.get("source", ""), s.get("date", "")) if x)
+            st.markdown(f"- [{s['title']}]({s['url']})" + (f"  \n  <span style='opacity:.7'>{_esc(meta)}</span>"
+                                                          if meta else ""), unsafe_allow_html=True)
+    filesrc = [s for s in m.get("sources", []) if s.get("file")]
+    if filesrc:
         st.markdown("**What it read in your files**")
         seen = set()
-        for s in m["sources"]:
+        for s in filesrc:
             k = (s["file"], s["page"], s["text"][:60])
             if k in seen:
                 continue
@@ -430,7 +462,7 @@ def page_assistant():
     st.markdown('<div class="ad-hero"><h1>✨ Ask Different</h1><p>An AI agent for studying and work: it reads your '
                 'files, runs the numbers, makes quizzes, plans and slides, and shows every step.</p>'
                 '<div class="ad-badges"><span>🆓 Free open-source AI</span><span>🔎 Shows how it got the answer'
-                '</span><span>📎 PDF · Word · Excel · CSV</span><span>🎤 Voice</span><span>🔒 Files stay in this '
+                '</span><span>📎 PDF · Word · Excel · CSV</span><span>🎤 Voice</span><span>🌐 Web + real sources</span><span>🔒 Files stay in this '
                 'visit only</span></div></div>', unsafe_allow_html=True)
 
     msgs = st.session_state.setdefault("asst_msgs", [])
@@ -459,6 +491,25 @@ def page_assistant():
         if c2.button("Remove all", type="tertiary"):
             st.session_state["asst_files"] = {}
             st.rerun()
+
+    prog = list(st.session_state.get("quiz_progress", {}).values())
+    if prog and mode == "student":
+        with st.expander(f"📈 My progress this visit · {len(prog)} quiz{'zes' if len(prog) > 1 else ''}"):
+            import pandas as pd
+            df = pd.DataFrame([{"Quiz": p["topic"], "Score": f"{p['right']}/{p['n']}",
+                                "%": round(100 * p["right"] / max(1, p["n"]))} for p in prog])
+            st.dataframe(df, hide_index=True, column_config={"%": st.column_config.ProgressColumn(
+                "Score %", min_value=0, max_value=100, format="%d%%")})
+            weak = min(prog, key=lambda p: p["right"] / max(1, p["n"]))
+            if weak["right"] < weak["n"]:
+                st.caption(f"Revise next: **{weak['topic']}** ({weak['right']}/{weak['n']}).")
+                if st.button(f"Explain it again and quiz me →", key="asst_revise"):
+                    st.session_state["asst_pending"] = (
+                        f"I scored {weak['right']}/{weak['n']} on '{weak['topic']}'. Explain the key ideas again "
+                        "simply, then quiz me with 5 new questions.", [])
+                    st.rerun()
+            else:
+                st.caption("Perfect scores so far. Try a harder level with the slider above. 🎉")
 
     pending = st.session_state.pop("asst_pending", None)
     if not msgs and not pending:

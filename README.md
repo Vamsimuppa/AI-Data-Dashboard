@@ -31,6 +31,9 @@ A full-screen AI agent that picks the right tool for each request, uses several 
 - **Voice:** record a question or a whole meeting; Groq's free Whisper model turns it into text
 - **Student tools:** explain at your level (Beginner, Exam prep, Expert), interactive quizzes and flashcards (from any topic or your notes), essay feedback with rubric scores (it never writes the essay), and a day-by-day study plan with spaced review and a calendar file (.ics)
 - **Professional tools:** SQL and charts on your own data, data quality checks, resume vs job description match (the score is computed by the site, not the AI, and rewrites use only real experience), meeting transcript to minutes with owners and due dates (Word + CSV), Excel formula and SQL explanations, and slide decks with real charts
+- **Free research tools:** web search with links (Wikipedia + Google News), real published papers with APA 7 citations (Crossref, so it never invents sources), and an exact calculator for maths, finance and statistics (compound interest, CAGR, loan payments, mean, standard deviation, z-scores). No paid APIs
+- **Saves the free AI limit:** the same question asked again within 30 minutes is answered from a shared cache
+- **My progress:** quiz scores by topic this visit, with a one-click "explain it again and quiz me" on the weakest topic
 - **Trust built in:** a live checklist while it works, a "How I got this" drawer (steps, SQL, the passages it read), thumbs up/down, and "Save as Word" on every answer
 - Starter cards load sample files (lecture notes, an essay, a resume, a job ad, a meeting transcript) so anyone can try it in one click
 
@@ -159,6 +162,7 @@ ai-market-dashboard/
 ├── profile.json      # everything shown on the Profile page
 ├── agent.py          # the AI agent: modes, tool definitions and the tool-calling loop
 ├── assistant_page.py # the Assistant page: modes, files, voice, live steps, result cards
+├── web_tools.py      # free web search, research papers (Crossref + APA), safe calculator
 ├── assistant_tools.py # file reading, page-cited search, quizzes, essay feedback, study plans,
 │                     #   resume match, meeting notes, voice to text, Word export
 ├── market_chat.py    # the "Ask Different" chatbot (free Groq AI + built-in answers)
