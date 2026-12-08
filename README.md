@@ -17,7 +17,7 @@ The app has a menu at the top: **Home**, **AI Data Dashboard** (Analyze a file, 
 ### Home
 - **Market heartbeat:** a heartbeat line that beats faster and bigger when markets are nervous (based on the VIX)
 - **Today in one sentence:** a headline summing up the world's markets, written from the day's numbers
-- **Ask Different chatbot:** ask about any market, the Fed, key dates or the news. It answers only from the site's live data, adds buttons that open the right chart or page, and never gives buy or sell advice. It runs on **free open-source AI models through Groq** (OpenAI gpt-oss-120b, then Llama 3.3 70B, Qwen and gpt-oss-20b if one is busy), knows the latest sector and company news, falls back to built-in answers when no key is set or the free limit is reached, and allows 10 questions per visit. Ask it to *make slides on* any topic and it opens the Slide Maker with your topic ready
+- **Ask Different AI agent:** a chatbot that decides for itself which tools to use, uses several in a row, and answers from what they return. Its tools: live market data, the Fed rate and key dates, sector and company news for the USA and India, **SQL queries on the shop database** (it writes the SQL, fixes it if it fails, and shows the result table and the query), the **data quality checker**, and the **Slide Maker** (it builds a PowerPoint deck in the chat, ready to download). Example: *"Top 3 products by revenue, then make slides about them"* runs SQL, then builds a deck with real charts. It runs on **free open-source AI models through Groq** with tool calling (OpenAI gpt-oss-120b, then Llama 3.3 70B, Qwen and gpt-oss-20b if one is busy), never gives buy or sell advice, falls back to built-in answers when no model is free, and allows 10 questions per visit
 - **Living globe:** turns to face the markets open right now, with each market glowing green or red and a shadow where it's night
 - **Market weather report:** each city's market as weather, from sunny to stormy, plus a "fear temperature"
 - **Countdown** to the next big moment (Fed, inflation, jobs, central bank decisions), ticking live
@@ -147,6 +147,7 @@ ai-market-dashboard/
 ├── home_page.py      # the Home page
 ├── profile_page.py   # the animated Profile page and its owner-only editor
 ├── profile.json      # everything shown on the Profile page
+├── agent.py          # the AI agent: tool definitions and the tool-calling loop
 ├── market_chat.py    # the "Ask Different" chatbot (free Groq AI + built-in answers)
 ├── markets_news.py   # the Markets and News pages
 ├── market_data.py    # free market prices, time machine, biggest moves

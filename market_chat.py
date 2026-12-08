@@ -56,7 +56,7 @@ ALIASES = {
     "CL=F": ["oil", "crude"],
 }
 
-SUGGESTIONS = ["How are markets today?", "Next Fed meeting?", "Big news for Indian banks?",
+SUGGESTIONS = ["How are markets today?", "Top 3 products by revenue?", "Check orders_export quality",
                "Make slides on AI in banking"]
 
 
@@ -364,6 +364,8 @@ def do_action(kind: str, target: str, pages: dict):
         st.session_state["news_view"] = "Sector news"
         st.session_state["sn_pick"] = f"{e} {n}"
         st.switch_page(pages["news"])
+    elif kind == "page":
+        st.switch_page(pages[target])
     elif kind == "slides":
         st.session_state["slides_view"] = "🎞️ Slide Maker"
         if target:
@@ -378,7 +380,7 @@ def chat_box(prices, pages: dict):
     used = st.session_state.setdefault("chat_used", 0)
     with st.container(border=True):
         top_l, top_r = st.columns([5, 1], vertical_alignment="center")
-        top_l.markdown("**🤖 Ask Different** · ask about today's markets, or ask me to make slides")
+        top_l.markdown("**🤖 Ask Different** · an AI agent: markets, news, SQL, data checks and slides")
         if msgs and top_r.button("Clear", key="chat_clear", type="tertiary"):
             st.session_state["chat_msgs"] = []
             st.rerun()
@@ -396,6 +398,18 @@ def chat_box(prices, pages: dict):
                 for i, m in enumerate(msgs):
                     with st.chat_message(m["role"], avatar="🧑" if m["role"] == "user" else "🤖"):
                         st.markdown(m["content"])
+                        if m.get("steps"):
+                            st.caption("🔧 Used: " + " · ".join(dict.fromkeys(m["steps"])))
+                        for k, (title, df) in enumerate(m.get("tables", [])):
+                            with st.expander("See the data" if len(m["tables"]) == 1 else f"See the data ({k + 1})"):
+                                if title.lstrip().upper().startswith(("SELECT", "WITH")):
+                                    st.code(title, language="sql")
+                                else:
+                                    st.caption(title)
+                                st.dataframe(df, hide_index=True, height=min(35 * len(df) + 38, 300))
+                        for k, f in enumerate(m.get("files", [])):
+                            st.download_button(f["label"], f["data"], f["name"], mime=f["mime"],
+                                               key=f"chat_f{i}_{k}", type="primary")
                         if m.get("source"):
                             st.caption(m["source"] + " · not investment advice")
                         acts = m.get("actions", [])
@@ -406,14 +420,31 @@ def chat_box(prices, pages: dict):
                                     do_action(kind, target, pages)
 
         left = MAX_QUESTIONS - used
-        typed = st.chat_input("Ask about a market, the Fed, the news, or say: make slides on …" if left > 0
+        typed = st.chat_input("Ask about markets or news, query the shop data, check data quality, or say: make slides on …" if left > 0
                               else "That's all the questions for this visit. Refresh later to ask more.",
                               key="chat_in", disabled=left <= 0)
         question = (typed or picked or "").strip()[:300]
         if question and left > 0:
             msgs.append({"role": "user", "content": question})
+            agent_res = None
+            try:
+                import agent
+                with st.spinner("Working on it… (I may check data, run SQL or build slides)"):
+                    agent_res = agent.run(question, msgs[:-1], prices)
+            except Exception:
+                agent_res = None
             topic = slide_request(question) if "slides" in pages else None
-            if topic is not None:          # a slides request: no AI call needed here
+            if agent_res:
+                acts = actions_for(question, agent_res["text"])
+                if agent_res["files"] and "slides" in pages:
+                    acts = [("Edit these slides →", "slides", "")] + acts
+                if agent_res["sql"] and "sql" in pages:
+                    acts = acts + [("Open SQL Lab →", "page", "sql")]
+                msgs.append({"role": "assistant", "content": agent_res["text"],
+                             "source": "AI agent · free open-source model via Groq",
+                             "steps": agent_res["steps"], "tables": agent_res["tables"],
+                             "files": agent_res["files"], "actions": acts[:4]})
+            elif topic is not None:          # a slides request: no AI call needed here
                 text, acts = slide_reply(topic)
                 msgs.append({"role": "assistant", "content": text, "actions": acts})
             else:
