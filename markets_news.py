@@ -233,7 +233,8 @@ def world_markets():
                     st.caption("Not available right now")
                     continue
                 c = changes(prices[ticker])
-                st.metric(name, f"{c['Last']:,.2f}", f"{c['1 day %']:+.2f}% today")
+                last = c["Last"]   # big index levels drop the decimals so the number fits the card
+                st.metric(name, f"{last:,.0f}" if last >= 10000 else f"{last:,.2f}", f"{c['1 day %']:+.2f}% today")
                 st.plotly_chart(spark(prices[ticker], c["1 day %"] >= 0), width="stretch",
                                 config={"displayModeBar": False}, key=f"spark_{ticker}")
                 chart_button(ticker)
@@ -245,7 +246,7 @@ def world_markets():
             col.metric(name, "–", help=help_text)
             continue
         c = changes(prices[ticker])
-        val = f"{c['Last']:,.2f}{'%' if unit == '%' else ''}"
+        val = (f"{c['Last']:,.0f}" if c["Last"] >= 1000 else f"{c['Last']:,.2f}") + ("%" if unit == "%" else "")
         label = name + (f" ({unit})" if unit and unit != "%" else "")
         col.metric(label, val, f"{c['1 day %']:+.2f}%", help=help_text,
                    delta_color="inverse" if ticker == "^VIX" else "normal")
@@ -368,8 +369,8 @@ def why_did_it_move():
         st.markdown(text)
         st.caption("Explained by AI from the headlines below. Check the articles before relying on it.")
     else:
-        st.caption("Most relevant headlines first. Add an Anthropic API key in the sidebar for a "
-                   "short written explanation.")
+        st.caption("Most relevant headlines first. The free AI is busy right now; try again in a minute "
+                   "for a short written explanation.")
     for it in items:
         tag = {"Very important": "🔴 ", "Important": "🟠 "}.get(it["level"], "")
         st.markdown(f"- {tag}[{it['title']}]({it['link']}) · *{it['source']}*")

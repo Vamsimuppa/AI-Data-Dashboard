@@ -25,7 +25,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from ai_helper import AI_MODEL, ask_ai
+from ai_helper import AI_MODEL, ask_ai, model_label
 from analysis import compare_many, find_unusual, fmt_num, forecast, forecast_sentence, guess_period
 from ask_data import answer_question, suggested_questions
 from converter import TARGETS, convert, merge_tables
@@ -43,7 +43,8 @@ from report import (DEFAULT_STYLE, FONTS, draft_report, make_chart_images, to_do
 from survey import (alpha_label, compare_groups, cronbach_alpha, detect_survey,
                     distribution, item_summary)
 
-st.set_page_config(page_title="AI Data Dashboard", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Do Different Things", page_icon="📊", layout="wide",
+                   initial_sidebar_state="collapsed")
 FILE_TYPES = [e.lstrip(".") for e in SUPPORTED]
 
 
@@ -158,9 +159,8 @@ def briefing(stats: pd.DataFrame, context: str, is_time: bool, key: str | None):
         f"Context: {context}\n\n" + stats.round(2).to_string(index=False))
     text, error = ask_ai(prompt, key, max_tokens=700)
     if text:
-        return text, f"Written by AI ({AI_MODEL})"
-    note = " (AI unavailable: " + error + ")" if error else \
-        " · add an Anthropic API key in the sidebar for an AI-written briefing"
+        return text, f"Written by AI ({model_label()})"
+    note = " (AI unavailable: " + error + ")" if error else " · the free AI is busy, so this is built from the numbers"
     return rule_based_briefing(stats, is_time), "Automatic summary" + note
 
 
@@ -225,12 +225,11 @@ def upload_or_sample(label, key, sample_fn, sample_label):
 # ================================================================== sidebar
 with st.sidebar:
     st.header("Settings")
-    if server_api_key():
-        st.success("AI is on for this app.")
-    else:
-        st.text_input("Anthropic API key (optional)", type="password", key="user_api_key",
-                      help="Used only in this session for AI briefings, chat and reports. "
-                           "Without it, every feature still works with built-in logic.")
+    st.success("AI is on: free open-source models (Groq).")
+    if not server_api_key():
+        with st.expander("Use your own Claude key (optional)"):
+            st.text_input("Anthropic API key", type="password", key="user_api_key",
+                          help="Used only in this session. The site already works without it.")
     st.caption("Reads: " + ", ".join(SUPPORTED))
     st.caption("Scanned PDFs and photos: " + ("OCR ready ✓" if ocr_available()
                                                else "OCR not installed"))

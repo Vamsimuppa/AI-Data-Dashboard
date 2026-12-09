@@ -58,7 +58,8 @@ IMPORTANT = [
 ]
 REGIONS = {
     "India": ["india", "nifty", "sensex", "rbi", "rupee", "mumbai", "reliance", "tcs", "infosys",
-              "hdfc", "adani", "sebi"],
+              "hdfc", "adani", "sebi", "mcx", "₹", "lakh", "crore", " rs ", "rs.", " nse", " bse",
+              "dalal street", "gift nifty", "tata", "wipro", "icici", "bajaj", "mahindra", "zomato"],
     "China & Asia": ["china", "chinese", "beijing", "shanghai", "hong kong", "hang seng", "yuan",
                      "vietnam", "singapore", "indonesia", "kospi", "malaysia", "thailand", "philippines",
                      "pboc", "japan", "nikkei", "tokyo", "yen", "asia", "korea", "taiwan",
@@ -81,11 +82,17 @@ def importance(title: str, summary: str = "") -> tuple[str, int]:
         1 if any(re.search(p, text) for p in IMPORTANT) and not big else 0)
     score = big * 3 + moves * 2 + mid
     tips = re.search(r"stocks? to buy|which .* to buy|right time to buy|target price|stop loss|"
-                     r"technical picks|buy or sell|prediction", head)
+                     r"technical picks|buy or sell|prediction|rates? today|prices? today|"
+                     r"share price today|market live|live updates", head)
     if tips:
         return "Other", score
-    if big or (moves and mid):
+    # a headline that only asks what might happen ("Can gold hit ...?", "will it rebound?") is never top priority
+    guess = title.strip().endswith("?") and re.search(
+        r"\b(can|will|should|could|is it|what next|time to|how high|how low)\b", head)
+    if (big or (moves and mid)) and not guess:
         return "Very important", score
+    if guess and (big or moves or mid):
+        return "Important", score
     if mid >= 2 or moves or (mid and len(title) > 40):
         return "Important", score
     return "Other", score
@@ -99,11 +106,12 @@ def region_of(title: str, summary: str, default: str) -> str:
         n = sum(w in text for w in words)
         if n > hits or (n == hits and n > 0 and reg == default):
             best, hits = reg, n
-    if hits == 0 and not default:
+    if hits == 0:      # nothing in the headline: let the summary decide before the source's home region
         summary_text = f" {summary} ".lower()
-        for reg, words in REGIONS.items():
-            if any(w in summary_text for w in words):
-                return reg
+        counts = {reg: sum(w in summary_text for w in words) for reg, words in REGIONS.items()}
+        top = max(counts, key=counts.get)
+        if counts[top] > 0:
+            return top
     return best
 
 

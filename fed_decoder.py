@@ -280,4 +280,4 @@ def explain(old_day, new_day, old_paras, new_paras, old_info, new_info, stats, a
              "lowered": "Watch for hints about whether more cuts are coming."}.get(act, "")
     if watch:
         lines.append(f"- {watch}")
-    return "\n".join(lines), "Automatic summary · add an Anthropic API key in the sidebar for a fuller explanation"
+    return "\n".join(lines), "Automatic summary · the free AI is busy right now, so this is built from the text"

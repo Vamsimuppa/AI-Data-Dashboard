@@ -1,209 +1,198 @@
 {
- "name": "Vamsi Krishna Muppa",
- "photo": "",
- "status": "Open to Business Analyst & Data Analyst roles",
- "roles": [
-  "Business Analyst",
-  "Data Analyst",
-  "SQL & Power BI storyteller",
-  "AI tool builder"
- ],
- "line": "I turn large, messy datasets into reliable KPI reporting and decision-ready insights, and now I build AI tools that do it faster.",
- "location": "New Jersey, USA",
- "email": "muppavamsikrishna@gmail.com",
- "phone": "",
- "linkedin": "",
- "github": "https://github.com/Vamsimuppa",
- "resume": "",
- "stats": [
-  {
-   "prefix": "~",
-   "number": "3",
-   "suffix": " yrs",
-   "label": "Business Analyst experience"
-  },
-  {
-   "prefix": "",
-   "number": "50",
-   "suffix": "M",
-   "label": "records refreshed daily into Snowflake at Everest Group"
-  },
-  {
-   "prefix": "24h → <",
-   "number": "15",
-   "suffix": " min",
-   "label": "order-funnel reporting latency at Myntra"
-  },
-  {
-   "prefix": "",
-   "number": "25",
-   "suffix": "%",
-   "label": "cut in cloud data spend I contributed to"
-  },
-  {
-   "prefix": "",
-   "number": "40",
-   "suffix": "%",
-   "label": "drop in bad-data escalations after my quality checks"
-  },
-  {
-   "prefix": "",
-   "number": "2",
-   "suffix": "B+",
-   "label": "events a day through the pipelines I supported"
-  }
- ],
- "about": "Business Analyst with nearly 3 years of experience supporting analytics, pricing, supply chain and growth teams at Myntra and Everest Group.\n\nI define reporting requirements with stakeholders, build curated datasets and self-serve Power BI semantic layers, and set up the data quality and reconciliation checks that keep numbers trustworthy.\n\nToday I'm pursuing a Ph.D. in Business Administration (Quantitative Methods) and building AI tools, like the AI Data Dashboard, that turn any business file into answers.",
- "experience": [
-  {
-   "role": "Business Analyst",
-   "company": "Everest Group",
-   "place": "New Jersey, USA",
-   "dates": "Sep 2024 – Feb 2026",
-   "points": [
-    "Partnered with analysts to define reporting requirements and refresh schedules, then modeled and maintained 20+ curated Snowflake tables for reporting and ad-hoc analysis.",
-    "Consolidated data from REST APIs and SQL Server into Snowflake, refreshing ~50M records daily across 25+ source tables with incremental loads and historical backfills.",
-    "Cut average data refresh runtime by ~35% through query tuning, partitioning and clustering keys.",
-    "Protected report accuracy with data quality checks for freshness, null thresholds and row-count parity against source systems."
-   ]
-  },
-  {
-   "role": "Business Analyst",
-   "company": "Myntra",
-   "place": "Bengaluru, India",
-   "dates": "Mar 2021 – Aug 2022",
-   "points": [
-    "Supported analytics, pricing, supply chain and growth teams by maintaining 12 core curated datasets and delivering self-serve Power BI and Trino semantic layers.",
-    "Helped cut order-funnel reporting latency from 24 hours to under 15 minutes with a near-real-time feed into Druid.",
-    "Contributed to a 40% drop in bad-data escalations with quality and reconciliation checks across 30+ pipelines.",
-    "Supported a 25% cut in cloud data spend (EMR and Databricks) through cluster right-sizing and partition tuning.",
-    "Helped reduce data storage by 35% by migrating 60+ Hive tables to Apache Iceberg on S3.",
-    "Supported pipelines handling 2B+ clickstream, order and catalog events per day."
-   ]
-  }
- ],
- "skills": [
-  {
-   "group": "Business analysis",
-   "items": [
-    "Requirements gathering",
-    "KPI & metrics reporting",
-    "Stakeholder collaboration",
-    "Cross-functional work",
-    "Cost optimization"
-   ]
-  },
-  {
-   "group": "Data analysis & modeling",
-   "items": [
-    "SQL",
-    "Python (pandas, NumPy)",
-    "Ad-hoc analysis",
-    "Data modeling",
-    "Data warehousing",
-    "Data quality & reconciliation",
-    "ETL & incremental loads"
-   ]
-  },
-  {
-   "group": "BI & visualization",
-   "items": [
-    "Power BI",
-    "Semantic layers",
-    "Self-service analytics",
-    "Tableau",
-    "Excel",
-    "Data visualization"
-   ]
-  },
-  {
-   "group": "Data platforms & tools",
-   "items": [
-    "Snowflake",
-    "Databricks",
-    "SQL Server",
-    "AWS (S3, Athena, EMR)",
-    "Trino",
-    "REST APIs"
-   ]
-  },
-  {
-   "group": "Performance",
-   "items": [
-    "Query tuning",
-    "Partitioning",
-    "Clustering keys",
-    "Cluster right-sizing",
-    "Storage optimization"
-   ]
-  },
-  {
-   "group": "AI & apps",
-   "items": [
-    "Streamlit",
-    "Claude API",
-    "Open-source LLMs (Groq)",
-    "OCR (Tesseract)",
-    "Plotly"
-   ]
-  }
- ],
- "education": [
-  {
-   "degree": "Ph.D., Business Administration (Quantitative Methods)",
-   "school": "Belhaven University, Mississippi",
-   "years": "2026 – 2029 · in progress",
-   "note": "GPA 3.5 / 4.0"
-  },
-  {
-   "degree": "M.S., Information Technology Management",
-   "school": "Campbellsville University, Kentucky",
-   "years": "2023 – 2024",
-   "note": "GPA 3.85 / 4.0"
-  },
-  {
-   "degree": "B.Tech., Electronics and Communication Engineering",
-   "school": "Anna University, Chennai, India",
-   "years": "2017 – 2021",
-   "note": "CGPA 7.5 / 10"
-  }
- ],
- "projects": [
-  {
-   "name": "AI Data Dashboard",
-   "text": "Upload any business file and get charts, a forecast, alerts, answers and a styled report, plus live world markets, Fed news and a market chatbot.",
-   "link": "https://ai-data-dashboard-jrzzydtjw84u5qs2i9wfpm.streamlit.app/",
-   "tags": [
-    "Python",
-    "Streamlit",
-    "AI",
-    "OCR"
-   ]
-  },
-  {
-   "name": "ALPHARAGHU",
-   "text": "An automated trading and analytics system built with Python, Streamlit, Databricks and the Alpaca Trading API.",
-   "link": "",
-   "tags": [
-    "Python",
-    "Databricks",
-    "APIs"
-   ]
-  },
-  {
-   "name": "Smart Home Automation",
-   "text": "An Arduino-based IoT system for remote control of lighting and appliances, with SMS alerts and automated decision logic.",
-   "link": "",
-   "tags": [
-    "IoT",
-    "Arduino"
-   ]
-  }
- ],
- "certs": [
-  "Deloitte Data Analytics Job Simulation · Jul 2025",
-  "Deloitte Technology Job Simulation · Jul 2025",
-  "Claude 101 · Anthropic"
- ],
- "resume_file": ""
+  "name": "Vamsi Krishna Muppa",
+  "photo": "",
+  "status": "Open to Business Analyst & Data Analyst roles",
+  "roles": [
+    "Business Analyst",
+    "Data Analyst",
+    "SQL & Power BI storyteller",
+    "AI tool builder"
+  ],
+  "line": "I turn large, messy datasets into reliable KPI reporting and decision-ready insights, and now I build AI tools that do it faster.",
+  "location": "New Jersey, USA",
+  "email": "muppavamsikrishna@gmail.com",
+  "phone": "",
+  "linkedin": "https://www.linkedin.com/in/vamsi-muppa-830b45236/",
+  "github": "https://github.com/Vamsimuppa",
+  "resume": "",
+  "stats": [
+    {
+      "prefix": "~",
+      "number": "3",
+      "suffix": " yrs",
+      "label": "Business Analyst experience"
+    },
+    {
+      "prefix": "",
+      "number": "50",
+      "suffix": "M",
+      "label": "records refreshed daily into Snowflake at Everest Group"
+    },
+    {
+      "prefix": "24h → <",
+      "number": "15",
+      "suffix": " min",
+      "label": "order-funnel reporting latency at Myntra"
+    },
+    {
+      "prefix": "",
+      "number": "25",
+      "suffix": "%",
+      "label": "cut in cloud data spend I contributed to"
+    },
+    {
+      "prefix": "",
+      "number": "40",
+      "suffix": "%",
+      "label": "drop in bad-data escalations after my quality checks"
+    },
+    {
+      "prefix": "",
+      "number": "2",
+      "suffix": "B+",
+      "label": "events a day in the data behind my reports"
+    }
+  ],
+  "about": "Business Analyst with nearly 3 years of experience supporting analytics, pricing, supply chain and growth teams at Myntra and Everest Group.\n\nI gather reporting requirements from stakeholders, build curated datasets and self-serve Power BI reporting, and set up the data quality and reconciliation checks that keep business numbers trustworthy.\n\nToday I'm pursuing a Ph.D. in Business Administration (Quantitative Methods) and building Ask Different, a free AI assistant that runs SQL on your data, checks data quality, matches resumes to jobs and shows every step it takes.",
+  "experience": [
+    {
+      "role": "Business Analyst",
+      "company": "Everest Group",
+      "place": "New Jersey, USA",
+      "dates": "Sep 2024 – Feb 2026",
+      "points": [
+        "Gathered reporting requirements and refresh schedules from analysts, then modeled and maintained 20+ curated Snowflake tables that power recurring reports and ad-hoc analysis.",
+        "Consolidated data from multiple source systems into Snowflake, refreshing ~50M records daily across 25+ tables so analysts always had reporting-ready data.",
+        "Made reporting data available faster by cutting average refresh time by ~35% through SQL query tuning.",
+        "Protected report accuracy with data quality checks on freshness, missing values and record counts against source systems."
+      ]
+    },
+    {
+      "role": "Business Analyst",
+      "company": "Myntra",
+      "place": "Bengaluru, India",
+      "dates": "Mar 2021 – Aug 2022",
+      "points": [
+        "Supported analytics, pricing, supply chain and growth teams by maintaining 12 core curated datasets and delivering self-serve Power BI reporting, built on data covering 2B+ clickstream, order and catalog events per day.",
+        "Helped cut order-funnel reporting latency from 24 hours to under 15 minutes with a near-real-time data feed.",
+        "Contributed to a 40% drop in bad-data escalations with data quality and reconciliation checks on 30+ pipelines.",
+        "Supported a 25% cut in cloud data costs and a 35% reduction in data storage through data platform optimization."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "Business analysis",
+      "items": [
+        "Requirements gathering",
+        "Stakeholder management",
+        "KPI & metrics reporting",
+        "Ad-hoc analysis"
+      ]
+    },
+    {
+      "group": "Data analysis",
+      "items": [
+        "SQL",
+        "Python (pandas, NumPy)",
+        "Excel",
+        "Data modeling",
+        "Star schema",
+        "Data quality & validation",
+        "Data reconciliation",
+        "ETL"
+      ]
+    },
+    {
+      "group": "BI & visualization",
+      "items": [
+        "Power BI",
+        "Tableau",
+        "Dashboards",
+        "Data visualization",
+        "Self-service reporting"
+      ]
+    },
+    {
+      "group": "Data platforms",
+      "items": [
+        "Snowflake",
+        "Databricks",
+        "SQL Server",
+        "AWS"
+      ]
+    },
+    {
+      "group": "AI & apps",
+      "items": [
+        "Generative AI (LLM agents)",
+        "Streamlit",
+        "Groq (open-source LLMs)",
+        "Claude API",
+        "Plotly"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Ph.D., Business Administration (Quantitative Methods)",
+      "school": "Belhaven University, Mississippi",
+      "years": "2026 – 2029 · in progress",
+      "note": "GPA 3.5 / 4.0"
+    },
+    {
+      "degree": "M.S., Information Technology Management",
+      "school": "Campbellsville University, Kentucky",
+      "years": "2023 – 2024",
+      "note": "GPA 3.85 / 4.0"
+    },
+    {
+      "degree": "B.Tech., Electronics and Communication Engineering",
+      "school": "Anna University, Chennai, India",
+      "years": "2017 – 2021",
+      "note": "CGPA 7.5 / 10"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Ask Different: AI Analytics Assistant",
+      "text": "A free AI agent for students and professionals: it runs SQL on your data, checks data quality, compares resumes with job ads, turns meeting notes into action items, finds real research papers and shows every step it takes.",
+      "link": "https://dodifferentthings.streamlit.app/assistant",
+      "tags": [
+        "Python",
+        "SQL",
+        "Generative AI",
+        "Streamlit"
+      ]
+    },
+    {
+      "name": "SQL Lab + Data Quality Checker",
+      "text": "Practise SQL on messy data with planted errors, score any table's data quality from 0 to 100, reconcile two tables, and download a star schema with Tableau and Power BI KPI formulas.",
+      "link": "https://dodifferentthings.streamlit.app/sql-lab",
+      "tags": [
+        "SQL",
+        "DuckDB",
+        "Data quality",
+        "Power BI",
+        "Tableau"
+      ]
+    },
+    {
+      "name": "AI Data Dashboard",
+      "text": "Upload any business file and get charts, a forecast, alerts, answers and a ready-to-share report.",
+      "link": "https://dodifferentthings.streamlit.app/dashboard",
+      "tags": [
+        "Python",
+        "Pandas",
+        "Plotly"
+      ]
+    }
+  ],
+  "certs": [
+    "Deloitte Data Analytics Job Simulation · Jul 2025",
+    "Deloitte Technology Job Simulation · Jul 2025",
+    "Claude 101 · Anthropic"
+  ],
+  "resume_file": "",
+  "tableau_url": ""
 }

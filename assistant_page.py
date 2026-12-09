@@ -130,9 +130,11 @@ def _add_text_file(name: str, text: str):
 
 
 def _attach_samples(names: list[str]):
+    here = Path(__file__).parent
     for n in names:
-        p = SAMPLES / n
-        if p.exists() and n not in st.session_state.get("asst_files", {}):
+        # sample files may sit in sample_files/assistant/, sample_files/ or next to the app
+        p = next((c for c in (SAMPLES / n, here / "sample_files" / n, here / n) if c.exists()), None)
+        if p and n not in st.session_state.get("asst_files", {}):
             _add_file(n, p.read_bytes())
 
 

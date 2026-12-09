@@ -584,11 +584,14 @@ def tableau_view():
                "Click a bar or use the filters: it's live. Made-up sample data.")
     url = saved or st.session_state.get("tab_try", "")
     if not saved:
-        st.info("No dashboard linked yet. Paste your Tableau Public link below to preview it here. "
-                "To show it to every visitor, add it as `tableau_url` in profile.json "
-                "(Profile → Edit → Advanced) or as `TABLEAU_URL` in the app's Secrets.")
-        url = st.text_input("Tableau Public link", key="tab_try",
-                            placeholder="https://public.tableau.com/app/profile/…/viz/…/Dashboard1")
+        st.info("The live Tableau dashboard is being published and will appear here soon. Meanwhile, the "
+                "**SQL Lab → Tableau & Power BI pack** has the same star-schema data model, KPI formulas and a "
+                "build guide you can download.")
+        with st.expander("Preview any Tableau Public dashboard here"):
+            st.caption("Paste a Tableau Public link to view it on this page. (Site owner: to show your own "
+                       "dashboard to everyone, add it as `tableau_url` in profile.json or `TABLEAU_URL` in Secrets.)")
+            url = st.text_input("Tableau Public link", key="tab_try",
+                                placeholder="https://public.tableau.com/app/profile/…/viz/…/Dashboard1")
     if url:
         e = embed_url(url)
         if not e:

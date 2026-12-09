@@ -125,6 +125,13 @@ def heartbeat(vix: float):
     </div>""", height=58)
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def _sentence_ai(prompt: str, _has_key: bool) -> str | None:
+    """Cached for 15 minutes: the same market facts don't use the free AI limit again for every visitor."""
+    text, _ = ask_ai(prompt, current_api_key(), 80)
+    return text
+
+
 def one_sentence(prices) -> tuple[str, str]:
     moves = {NAME[t]: changes(prices[t])["1 day %"] for t in NAME if t in prices}
     if not moves:
@@ -142,7 +149,7 @@ def one_sentence(prices) -> tuple[str, str]:
              f"{worst} {moves[worst]:+.2f}%. " + ("Also " + " and ".join(extra) + "." if extra else ""))
     prompt = ("Write ONE short, vivid sentence (max 26 words) summing up today's world markets "
               "for everyday readers, using only these facts. No investment advice, no emoji.\n\n" + facts)
-    text, _ = ask_ai(prompt, current_api_key(), 80)
+    text = _sentence_ai(prompt, bool(current_api_key()))
     if text:
         return text.strip().strip('"'), "Written by AI from today's numbers"
     mood = ("a good day for most of the world" if up > len(moves) * 0.65 else
@@ -352,7 +359,9 @@ def market_race(prices):
     fig.update_layout(
         height=470, margin=dict(l=10, r=40, t=50, b=10), xaxis=dict(range=[lo, hi], title="Change this year (%)"),
         title_text=f"Year to date, as of {df.index[-1]:%b %-d}", showlegend=False,
-        updatemenus=[dict(type="buttons", x=0, y=-0.12, xanchor="left", direction="left",
+        updatemenus=[dict(type="buttons", x=0, y=-0.12, xanchor="left", direction="left", showactive=False,
+                          bgcolor="#2563eb", bordercolor="#1d4ed8", font=dict(color="#ffffff", size=13),
+                          pad=dict(l=6, r=6, t=4, b=4),
                           buttons=[dict(label="▶ Play the race", method="animate",
                                         args=[None, dict(frame=dict(duration=260, redraw=True),
                                                          transition=dict(duration=200), fromcurrent=False)]),

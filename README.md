@@ -1,6 +1,6 @@
 # AI Data Dashboard
 
-**Try it live:** https://ai-data-dashboard-jrzzydtjw84u5qs2i9wfpm.streamlit.app/
+**Try it live:** https://dodifferentthings.streamlit.app/
 
 A web app that turns **any business file into insight**. Upload an Excel sheet, CSV, Word document, PDF, JSON file, or even a **scanned page or photo**, and the app finds the data, cleans it, and gives you charts, a forecast, alerts for unusual numbers, answers to your questions, and a styled report you can download as Word or PDF. It also compares files, analyzes surveys, and converts or merges files in bulk.
 
