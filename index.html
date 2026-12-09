@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Different Things: free AI help for studying and job hunting</title>
+<meta name="description" content="A free AI assistant that shows its work. Compare your resume with a job ad, get quizzes from your notes, study plans, real research papers with APA citations, SQL on your own data, and meeting notes turned into action items. No sign-up.">
+<meta property="og:title" content="Do Different Things: free AI help that shows its work">
+<meta property="og:description" content="Resume vs job match, quizzes from your notes, study plans, real sources, SQL on your data. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213D'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%23FF5A6E' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Ask Different (Do Different Things)",
+ "applicationCategory":"EducationalApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "author":{"@type":"Person","name":"Vamsi Krishna Muppa","url":"https://www.linkedin.com/in/vamsi-muppa-830b45236/"},
+ "description":"A free AI assistant for students and professionals that shows every step it takes."}
+</script>
+<style>
+:root{
+  --paper:#FBFCFE; --grid:#E3EAF5; --ink:#14213D; --pencil:#566079; --rule:#C9D5E8;
+  --red:#D7263D; --mark:#FFE36E; --card:#FFFFFF; --shadow:0 1px 0 #DCE4F0, 0 12px 30px -18px rgba(20,33,61,.35);
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --text:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --hand:"Caveat", "Comic Sans MS", cursive;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0E1830; --grid:#182644; --ink:#E9EEF8; --pencil:#A3AFC8; --rule:#2A3B5E;
+    --red:#FF5A6E; --mark:#5C4B00; --card:#13213D; --shadow:0 1px 0 #1F2E50, 0 12px 30px -18px rgba(0,0,0,.6); color-scheme:dark}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:400 17px/1.6 var(--text);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;background-position:-1px -1px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+
+/* top bar */
+header.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.brand{font:800 19px/1 var(--display);text-decoration:none;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.bar nav{margin-left:auto;display:flex;gap:22px;font-weight:500;font-size:15px}
+.bar nav a{text-decoration:none;color:var(--pencil)}
+.bar nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 16px/1 var(--text);text-decoration:none;
+  padding:14px 20px;border-radius:10px;border:2px solid var(--ink);transition:transform .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.ghost{background:transparent}
+.bar .btn{padding:10px 14px;font-size:14px}
+@media (max-width:760px){.bar nav{display:none}.bar .btn{margin-left:auto}}
+
+/* hero */
+.hero{padding:72px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font:800 clamp(40px,6.2vw,74px)/1.0 var(--display);letter-spacing:-.03em;margin:0 0 22px}
+.hero h1 .work{display:block;position:relative;width:max-content;max-width:100%}
+.hero h1 .work svg{position:absolute;left:-2%;bottom:-.14em;width:104%;height:.36em;overflow:visible}
+.hero h1 .work path{stroke:var(--red);stroke-width:5;fill:none;stroke-linecap:round;
+  stroke-dasharray:600;stroke-dashoffset:600;animation:draw .9s .2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--pencil);max-width:34em;margin:0 0 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.note{font-size:14px;color:var(--pencil);margin:0}
+
+/* the worked example */
+.sheet{margin:0;position:relative;background:var(--card);border-radius:6px;box-shadow:var(--shadow);
+  padding:26px 26px 26px 58px;border:1px solid var(--rule)}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:40px;width:2px;background:var(--red);opacity:.55}
+.sheet .q{font:600 17px/1.45 var(--text);margin:0 0 16px}
+.sheet .q small{display:block;font-weight:400;color:var(--pencil);font-size:14px;margin-top:4px}
+.steps{list-style:none;margin:0 0 18px;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--rule);font-size:15.5px}
+.steps li:first-child{border-top:0}
+.tick{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;margin-top:1px}
+.tick svg{width:12px;height:12px}
+.tick path{stroke:var(--red);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.result{border-top:2px solid var(--ink);padding-top:14px}
+.result .score{font:800 44px/1 var(--display);letter-spacing:-.02em}
+.result .score mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13.5px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--rule)}
+.chip.miss{border-color:var(--red);color:var(--red)}
+.ex{position:absolute;top:10px;right:14px;font-size:12px;color:var(--pencil)}
+.annot{position:absolute;font:600 24px/1.05 var(--hand);color:var(--red);transform:rotate(-4deg)}
+.annot.a1{right:-14px;top:-30px}
+.annot.a2{left:-6px;bottom:-34px;transform:rotate(2deg)}
+@media (max-width:980px){.annot.a1{right:8px}}
+/* one load sequence: steps arrive in order, as the agent does them */
+.steps li,.result{opacity:0;animation:arrive .35s ease-out forwards}
+.steps li:nth-child(1){animation-delay:.5s}.steps li:nth-child(2){animation-delay:.95s}
+.steps li:nth-child(3){animation-delay:1.4s}.steps li:nth-child(4){animation-delay:1.85s}
+.result{animation-delay:2.35s}
+@keyframes arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.steps li,.result{animation:none;opacity:1}.hero h1 .work path{animation:none;stroke-dashoffset:0}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:64px}.hero{padding-top:44px}}
+
+/* sections */
+section{padding:72px 0}
+h2{font:800 clamp(30px,4vw,44px)/1.08 var(--display);letter-spacing:-.025em;margin:0 0 12px}
+.sub{color:var(--pencil);max-width:40em;margin:0 0 36px;font-size:18px}
+
+/* modes: a three-column ruled page, not cards */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--rule);
+  border-radius:6px;box-shadow:var(--shadow)}
+.mode{padding:28px 26px;border-left:1px solid var(--rule)}
+.mode:first-child{border-left:0}
+.mode h3{font:700 23px/1.2 var(--display);margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.mode .who{color:var(--pencil);font-size:15px;margin:0 0 16px}
+.mode ul{list-style:none;padding:0;margin:0 0 20px}
+.mode li{padding:9px 0;border-top:1px solid var(--rule);font-size:15.5px}
+.mode li b{font-weight:600}
+.mode a.go{font-weight:600;color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
+@media (max-width:860px){.modes{grid-template-columns:1fr}.mode{border-left:0;border-top:1px solid var(--rule)}.mode:first-child{border-top:0}}
+
+/* how it works: a real sequence */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
+.how div{counter-increment:s}
+.how div::before{content:counter(s);font:800 64px/1 var(--display);color:var(--red);display:block;margin-bottom:8px}
+.how h3{font:700 21px/1.25 var(--display);margin:0 0 6px}
+.how p{margin:0;color:var(--pencil)}
+@media (max-width:760px){.how{grid-template-columns:1fr}}
+
+/* demo */
+.demo{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center}
+.demo video{width:100%;border-radius:6px;box-shadow:var(--shadow);border:1px solid var(--rule);background:#000;aspect-ratio:16/9}
+.more{list-style:none;padding:0;margin:0}
+.more li{padding:12px 0;border-top:1px solid var(--rule)}
+.more a{font-weight:600}
+.more span{display:block;color:var(--pencil);font-size:15px}
+@media (max-width:860px){.demo{grid-template-columns:1fr}}
+
+/* promises */
+.promise{background:var(--ink);color:var(--paper);border-radius:6px;padding:44px clamp(22px,4vw,48px)}
+.promise h2{color:var(--paper)}
+.promise ul{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 40px}
+.promise li{padding:12px 0 12px 34px;position:relative;border-top:1px solid color-mix(in srgb,var(--paper) 22%,transparent)}
+.promise li::before{content:"";position:absolute;left:4px;top:22px;width:16px;height:2.5px;background:var(--red);transform:rotate(-8deg)}
+@media (max-width:760px){.promise ul{grid-template-columns:1fr}}
+
+/* about */
+.about{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.avatar{width:88px;height:88px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;
+  font:800 30px/1 var(--display)}
+.about p{margin:0 0 14px;max-width:40em}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:600px){.about{grid-template-columns:1fr}}
+
+footer{padding:40px 0 60px;color:var(--pencil);font-size:14px;border-top:1px solid var(--rule)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Do Different Things, home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor"/><path d="M8 17l5 5 11-12" stroke="#FF5A6E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Do Different Things
+    </a>
+    <nav aria-label="Sections">
+      <a href="#modes">What it does</a>
+      <a href="#how">How it works</a>
+      <a href="#promises">Promises</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="btn primary" data-app="/assistant" href="#">Open the Assistant</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Free AI help for studying and job hunting. <span class="work">It shows its work.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 60 4, 140 4, 200 10 S 280 16, 297 6"/></svg></span></h1>
+        <p class="lede">Compare your resume with a job ad, turn your notes into a quiz, find real sources for an essay, or ask questions of your own data. Every answer lists the steps it took, so you can check it.</p>
+        <div class="ctas">
+          <a class="btn primary" data-app="/assistant" href="#">Open the Assistant</a>
+          <a class="btn ghost" href="#modes">See what it can do</a>
+        </div>
+        <p class="note">Free, no sign-up. If nobody has used it for a while, the first visit takes about 30 seconds to wake up.</p>
+      </div>
+
+      <figure class="sheet" aria-label="Example: a resume compared with a job ad">
+        <span class="annot a1" aria-hidden="true">every step, shown</span>
+        <figcaption class="ex">Example answer</figcaption>
+        <p class="q">Compare my resume with this Data Analyst job ad.<small>Attached: resume.pdf, job_ad.txt</small></p>
+        <ol class="steps">
+          <li><span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span>Read resume.pdf (1 page)</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span>Listed the skills the job asks for</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span>Checked which ones your resume shows</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span>Rewrote 3 bullets using only your real experience</li>
+        </ol>
+        <div class="result">
+          <div class="score"><mark>64%</mark> match</div>
+          <div class="chips" aria-label="Skills">
+            <span class="chip">SQL</span><span class="chip">Tableau</span><span class="chip">Stakeholders</span>
+            <span class="chip miss">Power BI</span><span class="chip miss">A/B testing</span>
+          </div>
+        </div>
+        <span class="annot a2" aria-hidden="true">the score is counted, not guessed</span>
+      </figure>
+    </div>
+  </section>
+
+  <section id="modes">
+    <div class="wrap">
+      <h2>Pick how you work today</h2>
+      <p class="sub">The Assistant has three modes. Each one gets its own tools and one-click examples you can try with sample files.</p>
+      <div class="modes">
+        <div class="mode">
+          <h3>🎓 Student</h3>
+          <p class="who">A tutor that helps you learn, not copy.</p>
+          <ul>
+            <li><b>Explain it</b> at beginner, exam or expert level, then check you got it</li>
+            <li><b>Quizzes and flashcards</b> from any topic or your own notes</li>
+            <li><b>Real research papers</b> with ready APA citations</li>
+            <li><b>Essay feedback</b> with rubric scores. It won't write it for you.</li>
+            <li><b>Study plans</b> up to your exam date, with a calendar file</li>
+          </ul>
+          <a class="go" data-app="/assistant" href="#">Start studying</a>
+        </div>
+        <div class="mode">
+          <h3>💼 Professional</h3>
+          <p class="who">An analyst's assistant for real work.</p>
+          <ul>
+            <li><b>Resume vs job ad:</b> match score, missing skills, stronger bullets</li>
+            <li><b>Your data:</b> attach CSV or Excel, it writes the SQL and draws the chart</li>
+            <li><b>Data quality check</b> with a 0–100 score and what to fix first</li>
+            <li><b>Meeting notes to action items</b>, from text or a voice recording</li>
+            <li><b>Slides:</b> a real PowerPoint deck from any topic or dataset</li>
+          </ul>
+          <a class="go" data-app="/assistant" href="#">Open a work task</a>
+        </div>
+        <div class="mode">
+          <h3>📈 Markets</h3>
+          <p class="who">What's moving, in plain English.</p>
+          <ul>
+            <li><b>World markets today:</b> US, India, Europe and Asia, plus gold and oil</li>
+            <li><b>The Fed:</b> the current rate and the next decision date</li>
+            <li><b>Sector news</b> for the USA and India, with sources</li>
+            <li><b>Key dates</b> for inflation, jobs and central banks</li>
+            <li>Facts only. It never tells you to buy or sell.</li>
+          </ul>
+          <a class="go" data-app="/markets" href="#">See today's markets</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">It runs on free open-source AI models. You don't need an account or a key.</p>
+      <div class="how">
+        <div><h3>Ask, attach or speak</h3><p>Type a question, add a PDF, Word, CSV or Excel file, or record your voice.</p></div>
+        <div><h3>It picks the tools</h3><p>It searches your files, runs SQL, looks things up or does the maths, and ticks off each step as it goes.</p></div>
+        <div><h3>Check it and keep it</h3><p>Open "How I got this" to see the sources and queries. Download the answer as Word, PowerPoint, CSV or a calendar file.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap demo">
+      <video controls preload="none" playsinline poster="demo_poster.jpg" src="sql_lab_demo.mp4" aria-label="Video: a tour of SQL Lab">
+        Your browser can't play this video. <a href="sql_lab_demo.mp4">Download it</a> instead.
+      </video>
+      <div>
+        <h2>More on the site</h2>
+        <ul class="more">
+          <li><a data-app="/sql-lab" href="#">SQL Lab</a><span>Practise SQL on messy data, check quality and reconcile two tables.</span></li>
+          <li><a data-app="/dashboard" href="#">AI Data Dashboard</a><span>Upload a file and get charts, a summary and a report.</span></li>
+          <li><a data-app="/slides" href="#">Slides</a><span>Turn a topic or a dataset into a PowerPoint deck.</span></li>
+          <li><a data-app="/news" href="#">News</a><span>Important news by sector for the USA and India, plus the Fed Decoder.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="promises">
+    <div class="wrap">
+      <div class="promise">
+        <h2>What it won't do</h2>
+        <ul>
+          <li>Write your essay or assignment for you</li>
+          <li>Invent sources, quotes or numbers</li>
+          <li>Tell you to buy or sell an investment</li>
+          <li>Keep your files after you leave</li>
+          <li>Ask you to sign up or pay</li>
+          <li>Hide how it got an answer</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <div class="avatar" aria-hidden="true">VM</div>
+      <div>
+        <h2>Built by Vamsi Krishna Muppa</h2>
+        <p>I'm a Business and Data Analyst with experience at Myntra and Everest Group, and a Ph.D. candidate in Business Administration (Quantitative Methods). I built this to make the tools I use every day, like SQL, data checks and clear reporting, free for students and job seekers.</p>
+        <p>Hiring for a Business or Data Analyst role? I'd like to hear from you.</p>
+        <div class="links">
+          <a class="btn primary" href="https://www.linkedin.com/in/vamsi-muppa-830b45236/" target="_blank" rel="noopener">Connect on LinkedIn</a>
+          <a class="btn ghost" href="https://github.com/Vamsimuppa/AI-Data-Dashboard" target="_blank" rel="noopener">See the code on GitHub</a>
+          <a class="btn ghost" data-app="/profile" href="#">View my profile</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Do Different Things. For learning and information only, not financial advice.</span>
+    <span>Answers come from AI and can be wrong. Check important facts.</span>
+  </div>
+</footer>
+
+<script>
+  /* Change this one line if the app's address changes (for example to https://dodifferentthings.streamlit.app). */
+  const APP = "https://ai-data-dashboard-jrzzydtjw84u5qs2i9wfpm.streamlit.app";
+  const src = new URLSearchParams(location.search).get("src") || "website";
+  document.querySelectorAll("[data-app]").forEach(a => {
+    a.href = APP + a.dataset.app + "?src=" + encodeURIComponent(src);
+    a.target = "_blank"; a.rel = "noopener";
+  });
+  document.getElementById("yr").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
