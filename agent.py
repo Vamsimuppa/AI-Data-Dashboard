@@ -36,6 +36,9 @@ BASE_RULES = """Rules:
 - Never tell anyone to buy, sell or hold an investment, and never predict prices.
 - Results such as tables, charts, quizzes, plans and download buttons are shown to the person under your answer,
   so don't repeat them in full: say what they mean.
+- Always use the matching tool instead of writing the result yourself: "quiz me" or "flashcards" -> make_quiz
+  (it makes an interactive card, so never write quiz questions in your answer); a study plan -> study_plan;
+  slides or a presentation -> make_slides; sources or references -> find_papers; any arithmetic -> calculate.
 - For SQL: write DuckDB SQL using only the tables and columns listed in the run_sql tool. If a query fails,
   read the error, fix it and try once more."""
 
